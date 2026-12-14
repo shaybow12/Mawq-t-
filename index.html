@@ -23,6 +23,7 @@
 :root[data-mode=light]{color-scheme:light!important;--bg:#f8f2e4;--card:#fffbf2;--sunk:#f1e8d3;--ink:#2b2823;--mut:#85796a;--line:#eadfc6;--gold:#a87a0c;--fad:#b8860b;--ikh:#4e8a6e;--jaw:#5b7ba6;--mak:#d07a2d;--har:#c2453a;--nav:rgba(255,251,242,.94);--b1:#d9a13a;--ic1:#fff8ea;--ic2:#f3e3bd;--ig1:#edbe58;--ig2:#c4881f;--b2:#a06a16}
 :root[data-mode=dark]{color-scheme:dark!important;--bg:#1e2125;--card:#2a2e34;--sunk:#24272c;--ink:#f4efe3;--mut:#a7a091;--line:#3a3f46;--gold:#f2c75c;--fad:#f2c75c;--ikh:#7cc4a0;--jaw:#8fb0da;--mak:#f0a35e;--har:#f07d6e;--nav:rgba(30,33,37,.94);--b1:#f8dc86;--ic1:#30343a;--ic2:#1b1d21;--ig1:#f8dc86;--ig2:#dda13a;--b2:#dda13a}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0}
 /* iOS hjemmeskærm: dokumentet skal altid være mindst så højt som skærmen, ellers lægger iOS menulinjen for højt */
 html.pwa{min-height:calc(max(100lvh,var(--fullH,0px)) + 1px)}
@@ -187,6 +188,53 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 </section>
 
 <style>
+.qh{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.qh h3{margin:0}
+.qh .arn,.qi .arn{color:var(--gold);font-size:22px;font-weight:400}
+.qi .arn{font-size:17px;margin-inline-start:6px}
+.qtot{font-size:44px;font-weight:600;line-height:1;margin:10px 0 0;font-variant-numeric:tabular-nums;color:var(--gold)}
+.qtot small{font-size:16px;font-weight:500;color:var(--mut);margin-inline-start:8px}
+.pbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:12px 0 8px}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g1),var(--g2));border-radius:5px;transition:width .25s}
+.qok{font-weight:600;color:var(--ikh);margin:8px 0 0}
+.qlist{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
+.qi{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 12px 12px 16px}
+[dir=rtl] .qi{padding:12px 16px 12px 12px}
+.qi h4{margin:0;font-size:18px;font-weight:600;line-height:1.2}
+.qi .rem{margin:2px 0 0;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.qi .pbar{grid-column:1/-1;height:6px;margin:10px 0 0}
+.qi .pbar i{background:var(--g2)}
+.qi.fin .pbar i{background:var(--ikh)}
+.qminus{min-width:44px;padding:0 10px;background:var(--sunk);color:var(--mut);font-weight:600;font-size:15px;touch-action:manipulation}
+.qplus{min-width:76px;min-height:54px;font-size:21px;border-radius:16px;touch-action:manipulation;font-variant-numeric:tabular-nums}
+.qi.fin .qplus{background:none;border:1.5px solid var(--ikh);color:var(--ikh)}
+button:disabled{opacity:.45;cursor:default}
+.qi.fin .qplus:disabled{opacity:1}
+.qplus.pop{animation:qpop .22s ease-out}
+@keyframes qpop{40%{transform:scale(.9)}}
+.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid input{width:100%}
+.qres{font-weight:600;margin:4px 0 12px;font-variant-numeric:tabular-nums}
+.qe{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:8px 10px;align-items:center;margin:8px 0 12px}
+.qe b{font-size:12px;color:var(--mut);font-weight:500}
+.qe label{white-space:nowrap;font-weight:500}
+.qe input,#qdTxt{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 10px;width:100%;font-variant-numeric:tabular-nums}
+#qdTxt{padding:10px;font:14px/1.4 ui-monospace,Menlo,monospace;font-size:16px;margin:6px 0 10px;resize:vertical}
+#qdReset.sure{background:var(--har);color:#fff;border-color:transparent;font-weight:600}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+<section class="view wrap" id="v-qadha" hidden>
+  <div class="card" id="qdSum"></div>
+  <ul class="qlist" id="qdList"></ul>
+  <p class="vh" id="qdLive" aria-live="polite"></p>
+  <div class="card">
+    <details id="qdEstD"><summary data-i="qdEst">Estimér hvad du skylder</summary><div id="qdEst"></div></details>
+    <details id="qdEditD"><summary data-i="qdEdit">Ret tallene</summary><div id="qdEdit"></div></details>
+    <details id="qdBackD"><summary data-i="qdBackup">Sikkerhedskopi</summary><div id="qdBack"></div></details>
+  </div>
+</section>
+
+<style>
 .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
 .sw input{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;cursor:pointer;flex:none;margin:0;transition:background .2s}
 .sw input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
@@ -240,7 +288,7 @@ legend{font-weight:600;font-size:15px;padding:0;margin-top:8px}
 
 <style>
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--nav);border-top:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding-bottom:env(safe-area-inset-bottom,0px)}
-.tabs .in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tabs .in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
 .tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;color:var(--mut);text-decoration:none;font-size:11px;font-weight:500}
 .tabs a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabs a[aria-current=page]{color:var(--gold)}
@@ -251,6 +299,7 @@ legend{font-weight:600;font-size:15px;padding:0;margin-top:8px}
   <a href="#oversigt" data-v="oversigt"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span data-i="t_oversigt">Oversigt</span></a>
   <a href="#qibla" data-v="qibla"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span data-i="t_qibla">Qibla</span></a>
   <a href="#sol" data-v="sol"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><span data-i="t_sol">Sol</span></a>
+  <a href="#qadha" data-v="qadha"><svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 3.5V8H8"/><path d="M8.6 12.3l2.4 2.4 4.4-4.9"/></svg><span data-i="t_qadha">Qadha</span></a>
   <a href="#mere" data-v="mere"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span data-i="t_mere">Mere</span></a>
 </div></nav>
 
@@ -415,9 +464,22 @@ const AR = {fajr:'الفجر',shuruq:'الشروق',dhuhr:'الظهر',asr:'ال
 const PR = ['fajr','dhuhr','asr','maghrib','isha'];
 const COL = {fadila:'var(--fad)',ikhtiyar:'var(--ikh)',jawaz:'var(--jaw)',makruh:'var(--mak)',haram:'var(--har)',none:'var(--mut)'};
 const ORDER = ['fadila','ikhtiyar','jawaz','makruh','haram'];
-const VIEWS = ['bedetider','oversigt','qibla','sol','mere'];
+const VIEWS = ['bedetider','oversigt','qibla','sol','qadha','mere'];
 const T = {
- da:{sub:"Bedetider efter shafi'i-fiqh",t_bedetider:'Bedetider',t_oversigt:'Oversigt',t_qibla:'Qibla',t_sol:'Sol',t_mere:'Mere',
+ da:{sub:"Bedetider efter shafi'i-fiqh",t_bedetider:'Bedetider',t_oversigt:'Oversigt',t_qibla:'Qibla',t_sol:'Sol',t_mere:'Mere',t_qadha:'Qadha',
+  qdLeft:'tilbage',qdDoneOf:(d,t,p)=>`${d} af ${t} indhentet (${p} %)`,qdToday:(a,b)=>`I dag: ${a} · Sidste 7 dage: ${b}`,
+  qdPace:(r,d)=>`Med dit tempo (${r} om dagen) er du færdig ca. ${d}.`,qdSuggest:d=>`Beder du én qadha med hver bøn (5 om dagen), er du færdig ca. ${d}.`,
+  qdAll:'Alhamdulillah – al din qadha er indhentet.',qdEmpty:'Du har ikke registreret nogen qadha endnu. Estimér herunder, eller skriv tallene ind under Ret tallene.',
+  qdRem:(r,d)=>`${r} tilbage · ${d} indhentet`,qdPlus:p=>`Læg én indhentet ${p} til`,qdMinus:p=>`Fortryd én ${p}`,qdLive:(p,r)=>`${p}: ${r} tilbage`,
+  qdEst:'Estimér hvad du skylder',qdByDate:'Datoer',qdByNum:'Antal',qdFrom:'Første dag uden bøn',qdTo:'Sidste dag uden bøn',qdY:'År',qdM:'Måneder',qdD:'Dage',
+  qdSub:'Fratræk dage uden pligt (fx menstruation og nifas)',qdRes:(n,t)=>`= ${n} dage · ${n} af hver bøn · i alt ${t} bønner`,qdResNo:'Udfyld perioden for at se et estimat.',
+  qdSet:'Sæt som min qadha',qdAdd:'Læg til',qdSetOk:'Gemt.',qdSetNote:'Bønner, du allerede har indhentet, bliver stående, når du sætter et nyt tal.',
+  qdFiqh:'Perioden begynder, da du blev myndig (baligh). Er du i tvivl om antallet, så medregn alle de bønner, du ikke er sikker på, at du bad. En kvinde skal ikke indhente bønner fra dage med menstruation eller nifas. Spørg din lærer, hvis du er i tvivl.',
+  qdEdit:'Ret tallene',qdOwed:'Skyldes i alt',qdDone:'Indhentet',qdEditNote:'Går du glip af en bøn igen, så læg den til under Skyldes i alt.',
+  qdReset:'Slet al qadha',qdResetSure:'Tryk igen for at slette alt',
+  qdBackup:'Sikkerhedskopi',qdBackNote:'Tallene gemmes kun på denne enhed. Kopiér en sikkerhedskopi og gem den fx i Noter, før du sletter appen eller skifter telefon.',
+  qdCopy:'Kopiér sikkerhedskopi',qdCopied:'Kopieret. Sæt den ind et sikkert sted, fx i Noter.',qdCopyFail:'Kunne ikke kopiere automatisk. Markér teksten herunder og kopiér den selv.',
+  qdRestore:'Gendan',qdPaste:'Sæt sikkerhedskopien ind her',qdRestoreGo:'Gendan fra kopi',qdRestored:'Gendannet.',qdBad:'Teksten kunne ikke læses som en sikkerhedskopi.',
   now:'Nu',today:'I dag',prev:'Forrige dag',nextD:'Næste dag',prevP:'Forrige bøn',nextP:'Næste bøn',car:'karrusel',
   p:{fajr:'Fajr',shuruq:'Solopgang',dhuhr:'Dhuhr',asr:'Asr',maghrib:'Maghrib',isha:'Isha'},
   s:{fadila:'Fadila – den bedste tid',ikhtiyar:'Ikhtiyar – foretrukken tid',jawaz:'Tilladt uden karaha',makruh:'Tilladt, men makruh',haram:'Haram at have udskudt hertil',none:'Ingen fard-bøn nu'},
@@ -452,7 +514,20 @@ const T = {
    "Fajr og Isha regnes med solen 15° under horisonten. I de lyse nætter (5/5–8/8) bruges Laußig (51,55° N, 12,63° Ø): Isha ligger på samme andel af tiden mellem Maghrib og Fajr som i Laußig, og Fajr på samme andel af natten mellem solnedgang og solopgang som i Laußig.",
    "Isfar, humra, fajr kadhib, rumh, fadila-tiden, Maghribs ikhtiyar og bønnernes varighed er skøn. De kan rettes under Indstillinger.",
    "Haram-grænsen er udløbet minus bønnens varighed: at udskyde bønnen så sent, at den ikke kan nå at blive bedt helt i tide. Indgangstider rundes op og øvrige tider ned til helt minut (ihtiyat)."]},
- en:{sub:"Shafi'i prayer times",t_bedetider:'Prayers',t_oversigt:'Overview',t_qibla:'Qibla',t_sol:'Sun',t_mere:'More',
+ en:{sub:"Shafi'i prayer times",t_bedetider:'Prayers',t_oversigt:'Overview',t_qibla:'Qibla',t_sol:'Sun',t_mere:'More',t_qadha:'Qadha',
+  qdLeft:'left',qdDoneOf:(d,t,p)=>`${d} of ${t} made up (${p}%)`,qdToday:(a,b)=>`Today: ${a} · Last 7 days: ${b}`,
+  qdPace:(r,d)=>`At your pace (${r} a day) you will finish around ${d}.`,qdSuggest:d=>`If you make up one with each prayer (5 a day), you will finish around ${d}.`,
+  qdAll:'Alhamdulillah – all your qadha is made up.',qdEmpty:'You have not recorded any qadha yet. Estimate below, or type the numbers under Edit the numbers.',
+  qdRem:(r,d)=>`${r} left · ${d} made up`,qdPlus:p=>`Add one made-up ${p}`,qdMinus:p=>`Undo one ${p}`,qdLive:(p,r)=>`${p}: ${r} left`,
+  qdEst:'Estimate what you owe',qdByDate:'Dates',qdByNum:'Duration',qdFrom:'First day without prayer',qdTo:'Last day without prayer',qdY:'Years',qdM:'Months',qdD:'Days',
+  qdSub:'Subtract days without obligation (e.g. menstruation and nifas)',qdRes:(n,t)=>`= ${n} days · ${n} of each prayer · ${t} prayers in all`,qdResNo:'Fill in the period to see an estimate.',
+  qdSet:'Use as my qadha',qdAdd:'Add to it',qdSetOk:'Saved.',qdSetNote:'Prayers you have already made up are kept when you set a new number.',
+  qdFiqh:'The period starts when you became baligh. If you are unsure of the number, count every prayer you are not certain you prayed. A woman does not make up prayers from days of menstruation or nifas. Ask your teacher if in doubt.',
+  qdEdit:'Edit the numbers',qdOwed:'Owed in total',qdDone:'Made up',qdEditNote:'If you miss a prayer again, add it to Owed in total.',
+  qdReset:'Delete all qadha',qdResetSure:'Tap again to delete everything',
+  qdBackup:'Backup',qdBackNote:'The numbers are stored only on this device. Copy a backup and keep it e.g. in Notes before you delete the app or change phone.',
+  qdCopy:'Copy backup',qdCopied:'Copied. Paste it somewhere safe, e.g. in Notes.',qdCopyFail:'Could not copy automatically. Select the text below and copy it yourself.',
+  qdRestore:'Restore',qdPaste:'Paste the backup here',qdRestoreGo:'Restore from backup',qdRestored:'Restored.',qdBad:'The text could not be read as a backup.',
   now:'Now',today:'Today',prev:'Previous day',nextD:'Next day',prevP:'Previous prayer',nextP:'Next prayer',car:'carousel',
   p:{fajr:'Fajr',shuruq:'Sunrise',dhuhr:'Dhuhr',asr:'Asr',maghrib:'Maghrib',isha:'Isha'},
   s:{fadila:'Fadila – the best time',ikhtiyar:'Ikhtiyar – the preferred time',jawaz:'Permitted without karaha',makruh:'Permitted, but makruh',haram:'Haram to have delayed this far',none:'No obligatory prayer now'},
@@ -487,7 +562,20 @@ const T = {
    "Fajr and Isha use the sun 15° below the horizon. In the light nights (5/5–8/8) Laußig (51.55° N, 12.63° E) is used: Isha falls at the same share of the time between Maghrib and Fajr as in Laußig, and Fajr at the same share of the night between sunset and sunrise as in Laußig.",
    "Isfar, humra, false dawn, rumh, the fadila span, Maghrib's ikhtiyar and prayer lengths are estimates and can be changed under Settings.",
    "The haram limit is the end of the time minus the prayer's length: delaying so late that the whole prayer no longer fits. Entry times are rounded up and other times down to the minute (ihtiyat)."]},
- ar:{sub:'مواقيت الصلاة على المذهب الشافعي',t_bedetider:'الصلاة',t_oversigt:'الجدول',t_qibla:'القبلة',t_sol:'الشمس',t_mere:'المزيد',
+ ar:{sub:'مواقيت الصلاة على المذهب الشافعي',t_bedetider:'الصلاة',t_oversigt:'الجدول',t_qibla:'القبلة',t_sol:'الشمس',t_mere:'المزيد',t_qadha:'القضاء',
+  qdLeft:'متبقية',qdDoneOf:(d,t,p)=>`قُضي ${d} من ${t} (${p}٪)`,qdToday:(a,b)=>`اليوم: ${a} · آخر ٧ أيام: ${b}`,
+  qdPace:(r,d)=>`بمعدلك الحالي (${r} في اليوم) تنتهي تقريباً في ${d}.`,qdSuggest:d=>`إذا قضيت صلاة مع كل فريضة (٥ في اليوم) تنتهي تقريباً في ${d}.`,
+  qdAll:'الحمد لله، قضيت كل ما عليك.',qdEmpty:'لم تسجّل أي قضاء بعد. قدّر ما عليك أدناه، أو أدخل الأعداد في «تعديل الأعداد».',
+  qdRem:(r,d)=>`متبقية ${r} · قُضي ${d}`,qdPlus:p=>`أضف ${p} مقضية`,qdMinus:p=>`تراجع عن ${p} واحدة`,qdLive:(p,r)=>`${p}: متبقية ${r}`,
+  qdEst:'تقدير ما عليك',qdByDate:'بالتاريخ',qdByNum:'بالمدة',qdFrom:'أول يوم بلا صلاة',qdTo:'آخر يوم بلا صلاة',qdY:'سنوات',qdM:'أشهر',qdD:'أيام',
+  qdSub:'أيام بلا وجوب تُطرح (كالحيض والنفاس)',qdRes:(n,t)=>`= ${n} يوماً · ${n} من كل صلاة · المجموع ${t} صلاة`,qdResNo:'أدخل المدة ليظهر التقدير.',
+  qdSet:'اعتمده كقضائي',qdAdd:'أضفه',qdSetOk:'تم الحفظ.',qdSetNote:'تبقى الصلوات المقضية محفوظة عند اعتماد عدد جديد.',
+  qdFiqh:'تبدأ المدة من البلوغ. ومن شكّ في العدد قضى كل صلاة لم يتيقن أنه صلّاها. ولا تقضي المرأة صلوات أيام الحيض والنفاس. واسأل شيخك عند الشك.',
+  qdEdit:'تعديل الأعداد',qdOwed:'المجموع',qdDone:'المقضي',qdEditNote:'إن فاتتك صلاة جديدة فأضفها إلى المجموع.',
+  qdReset:'حذف كل القضاء',qdResetSure:'اضغط مرة أخرى لحذف الكل',
+  qdBackup:'نسخة احتياطية',qdBackNote:'تُحفظ الأعداد على هذا الجهاز فقط. انسخ نسخة احتياطية واحفظها في الملاحظات مثلاً قبل حذف التطبيق أو تغيير الهاتف.',
+  qdCopy:'نسخ النسخة الاحتياطية',qdCopied:'تم النسخ. الصقها في مكان آمن كالملاحظات.',qdCopyFail:'تعذّر النسخ تلقائياً. حدّد النص أدناه وانسخه بنفسك.',
+  qdRestore:'استعادة',qdPaste:'الصق النسخة الاحتياطية هنا',qdRestoreGo:'استعادة من النسخة',qdRestored:'تمت الاستعادة.',qdBad:'تعذّرت قراءة النص كنسخة احتياطية.',
   now:'الآن',today:'اليوم',prev:'اليوم السابق',nextD:'اليوم التالي',prevP:'الصلاة السابقة',nextP:'الصلاة التالية',car:'عرض متتابع',
   p:AR,
   s:{fadila:'وقت الفضيلة – أفضل الوقت',ikhtiyar:'وقت الاختيار',jawaz:'وقت جواز بلا كراهة',makruh:'وقت جواز مع الكراهة',haram:'وقت حرمة التأخير',none:'لا فريضة الآن'},
@@ -903,6 +991,166 @@ $('#city').addEventListener('change', e => {
   st.city = v; prevCity = v; if (CITIES[v]) [st.lat, st.lon] = CITIES[v]; save(); renderAll();
 });
 
+
+// ---------- qadha ----------
+const QK = 'mawquta.qadha';
+const z5 = () => ({fajr:0, dhuhr:0, asr:0, maghrib:0, isha:0});
+const QDEF = () => ({owed:z5(), done:z5(), log:{}, est:{mode:'date', from:'', to:'', y:'', m:'', d:'', sub:''}});
+const int0 = v => { const n = Math.floor(Number(v)); return isFinite(n) && n > 0 ? Math.min(n, 1e6) : 0; };
+function qLoad(o) {
+  const q = QDEF(); if (!o || typeof o !== 'object') return q;
+  PR.forEach(k => { q.owed[k] = int0(o.owed && o.owed[k]); q.done[k] = int0(o.done && o.done[k]); });
+  if (o.log && typeof o.log === 'object') for (const [d, n] of Object.entries(o.log)) if (/^\d{4}-\d\d-\d\d$/.test(d) && isFinite(+n)) q.log[d] = Math.round(+n);
+  if (o.est && typeof o.est === 'object') for (const k of Object.keys(q.est)) if (typeof o.est[k] === 'string') q.est[k] = o.est[k].slice(0, 20);
+  return q;
+}
+let qd = QDEF(); try { qd = qLoad(JSON.parse(localStorage.getItem(QK) || 'null')); } catch (e) {}
+let qAsked = false;
+const qSave = () => { try { localStorage.setItem(QK, JSON.stringify(qd)); } catch (e) {} if (!qAsked) { qAsked = true; try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {} } };
+const nI = n => new Intl.NumberFormat(locale()).format(n);
+const iso = d => `${d.y}-${pad(d.m)}-${pad(d.d)}`;
+const qDone = k => Math.min(qd.done[k], qd.owed[k]);
+const qRem = k => qd.owed[k] - qDone(k);
+function qLog(n) { const k = iso(todayD()); qd.log[k] = (qd.log[k] || 0) + n; const ks = Object.keys(qd.log).sort(); while (ks.length > 400) delete qd.log[ks.shift()]; }
+function qSum(days) { let s = 0; for (let i = 0; i < days; i++) s += qd.log[iso(C.shift(todayD(), -i))] || 0; return Math.max(0, s); }
+const monthYear = days => new Intl.DateTimeFormat(locale(), {month:'long', year:'numeric'}).format(new Date(Date.now() + days * 864e5));
+const arName = k => st.lang !== 'ar' ? ` <span class="arn ar" lang="ar">${AR[k]}</span>` : '';
+function qSumRender() {
+  const l = L(), tot = PR.reduce((a, k) => a + qd.owed[k], 0), dn = PR.reduce((a, k) => a + qDone(k), 0), rem = tot - dn, pct = tot ? dn / tot * 100 : 0;
+  let h = `<div class="qh"><h3>${esc(l.t_qadha)}</h3>${st.lang !== 'ar' ? '<span class="arn ar" lang="ar">القضاء</span>' : ''}</div>`;
+  if (!tot) h += `<p class="mut" style="margin:2px 0 0">${esc(l.qdEmpty)}</p>`;
+  else {
+    h += `<p class="qtot">${nI(rem)}<small>${esc(l.qdLeft)}</small></p><div class="pbar"><i style="width:${pct.toFixed(2)}%"></i></div>`;
+    h += `<p class="small" style="margin:0">${esc(l.qdDoneOf(nI(dn), nI(tot), nf(pct, !pct || pct >= 10 ? 0 : pct < 1 ? 2 : 1)))}</p>`;
+    h += `<p class="small" style="margin-top:4px">${esc(l.qdToday(nI(Math.max(0, qd.log[iso(todayD())] || 0)), nI(qSum(7))))}</p>`;
+    if (!rem) h += `<p class="qok">${esc(l.qdAll)}</p>`;
+    else {
+      let line = '';
+      const ks = Object.keys(qd.log).filter(k => qd.log[k] > 0).sort();
+      if (ks.length) {
+        const f = ks[0].split('-').map(Number), span = Math.max(1, Math.min(30, Math.round((noon(todayD()) - noon({y:f[0], m:f[1], d:f[2]})) / 864e5) + 1)), avg = qSum(span) / span;
+        if (avg > 0 && rem / avg < 36500) line = l.qdPace(nf(avg, avg < 10 ? 1 : 0), monthYear(rem / avg));
+      }
+      if (!line) line = l.qdSuggest(monthYear(Math.max(...PR.map(qRem))));
+      h += `<p class="small" style="margin-top:4px">${esc(line)}</p>`;
+    }
+  }
+  $('#qdSum').innerHTML = h;
+  $('#qdList').hidden = !tot;
+}
+function qRow(k) {
+  const l = L(), li = $(`#qdList li[data-k=${k}]`); if (!li) return;
+  const o = qd.owed[k], d = qDone(k), r = o - d, fin = o > 0 && !r;
+  li.classList.toggle('fin', fin);
+  li.querySelector('.rem').textContent = l.qdRem(nI(r), nI(qd.done[k]));
+  li.querySelector('.pbar i').style.width = (o ? d / o * 100 : 0).toFixed(2) + '%';
+  li.querySelector('.qminus').disabled = !qd.done[k];
+  const pl = li.querySelector('.qplus'); pl.disabled = !r; pl.textContent = fin ? '✓' : dig('+1');
+  const a = $('#qo-' + k), b = $('#qn-' + k);
+  if (a && a !== document.activeElement) a.value = qd.owed[k];
+  if (b && b !== document.activeElement) b.value = qd.done[k];
+}
+function qEstDays() {
+  const e = qd.est; let n;
+  if (e.mode === 'date') {
+    if (!e.from || !e.to) return null;
+    const a = new Date(e.from + 'T12:00'), b = new Date(e.to + 'T12:00');
+    if (isNaN(a) || isNaN(b) || b < a) return null;
+    n = Math.round((b - a) / 864e5) + 1;
+  } else {
+    const y = Math.max(0, +e.y || 0), m = Math.max(0, +e.m || 0), d = Math.max(0, +e.d || 0);
+    n = Math.round(y * 365.25 + m * 30.44 + d);
+  }
+  n -= int0(e.sub);
+  return n > 0 ? n : null;
+}
+function qEstRender() {
+  const l = L(), e = qd.est, n = qEstDays();
+  $$('#qdEst [data-qm]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.qm === e.mode)));
+  $('#qdDates').hidden = e.mode !== 'date'; $('#qdNums').hidden = e.mode === 'date';
+  $('#qdRes').textContent = n ? l.qdRes(nI(n), nI(n * 5)) : l.qdResNo;
+  $('#qdSet').disabled = $('#qdAdd').disabled = !n;
+}
+function buildQadha() {
+  const l = L(), e = qd.est;
+  if (!e.to) e.to = iso(todayD());
+  $('#qdList').innerHTML = PR.map(k => `<li class="qi" data-k="${k}"><div class="qn"><h4>${esc(l.p[k])}${arName(k)}</h4><p class="rem"></p></div>
+    <button type="button" class="qminus" dir="ltr" data-k="${k}" data-d="-1" aria-label="${esc(l.qdMinus(l.p[k]))}">${dig('−1')}</button>
+    <button type="button" class="qplus primary" dir="ltr" data-k="${k}" data-d="1" aria-label="${esc(l.qdPlus(l.p[k]))}">${dig('+1')}</button>
+    <div class="pbar"><i></i></div></li>`).join('');
+  const inp = (id, key, type, lab) => `<label for="${id}">${esc(lab)}<input id="${id}" data-e="${key}" type="${type}" ${type === 'number' ? 'inputmode="numeric" min="0" step="1"' : ''} value="${esc(e[key])}"></label>`;
+  $('#qdEst').innerHTML = `<div class="seg" style="margin:4px 0 2px"><button type="button" data-qm="date">${esc(l.qdByDate)}</button><button type="button" data-qm="num">${esc(l.qdByNum)}</button></div>
+    <div class="grid" id="qdDates">${inp('qe-from', 'from', 'date', l.qdFrom)}${inp('qe-to', 'to', 'date', l.qdTo)}</div>
+    <div class="grid g3" id="qdNums">${inp('qe-y', 'y', 'number', l.qdY)}${inp('qe-m', 'm', 'number', l.qdM)}${inp('qe-d', 'd', 'number', l.qdD)}</div>
+    <div class="grid" style="margin-top:0">${inp('qe-sub', 'sub', 'number', l.qdSub)}</div>
+    <p class="qres" id="qdRes" aria-live="polite"></p>
+    <div class="seg"><button type="button" class="primary" id="qdSet">${esc(l.qdSet)}</button><button type="button" id="qdAdd">${esc(l.qdAdd)}</button></div>
+    <p class="small" id="qdSetMsg" aria-live="polite"></p>
+    <p class="small">${esc(l.qdSetNote)}</p><p class="small">${esc(l.qdFiqh)}</p>`;
+  $('#qdEdit').innerHTML = `<div class="qe"><span></span><b>${esc(l.qdOwed)}</b><b>${esc(l.qdDone)}</b>
+    ${PR.map(k => `<label for="qo-${k}">${esc(l.p[k])}</label><input id="qo-${k}" data-w="owed" data-k="${k}" type="number" inputmode="numeric" min="0" step="1"><input id="qn-${k}" data-w="done" data-k="${k}" type="number" inputmode="numeric" min="0" step="1" aria-label="${esc(l.p[k] + ' – ' + l.qdDone)}">`).join('')}</div>
+    <p class="small" style="margin-top:0">${esc(l.qdEditNote)}</p>
+    <button type="button" id="qdReset">${esc(l.qdReset)}</button>`;
+  $('#qdBack').innerHTML = `<p class="small" style="margin-top:0">${esc(l.qdBackNote)}</p>
+    <div class="seg"><button type="button" id="qdCopy">${esc(l.qdCopy)}</button><button type="button" id="qdRestore">${esc(l.qdRestore)}</button></div>
+    <p class="small" id="qdBackMsg" aria-live="polite"></p>
+    <div id="qdBox" hidden><label for="qdTxt" class="small" id="qdTxtL">${esc(l.qdPaste)}</label><textarea id="qdTxt" rows="4" spellcheck="false"></textarea>
+    <button type="button" class="primary" id="qdRestoreGo">${esc(l.qdRestoreGo)}</button></div>`;
+  if (!PR.some(k => qd.owed[k])) $('#qdEstD').open = true;
+  qAll();
+}
+function qAll() { qSumRender(); PR.forEach(qRow); qEstRender(); }
+$('#qdList').addEventListener('click', ev => {
+  const b = ev.target.closest('button[data-k]'); if (!b || b.disabled) return;
+  const k = b.dataset.k, d = +b.dataset.d;
+  if (d > 0 && qRem(k) > 0) { qd.done[k]++; qLog(1); }
+  else if (d < 0 && qd.done[k] > 0) { qd.done[k]--; qLog(-1); }
+  else return;
+  qSave(); qRow(k); qSumRender();
+  if (d > 0) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+  $('#qdLive').textContent = L().qdLive(L().p[k], nI(qRem(k)));
+});
+$('#qdEst').addEventListener('click', ev => {
+  const m = ev.target.closest('[data-qm]');
+  if (m) { qd.est.mode = m.dataset.qm; qSave(); qEstRender(); return; }
+  const set = ev.target.closest('#qdSet'), add = ev.target.closest('#qdAdd');
+  if (!set && !add) return;
+  const n = qEstDays(); if (!n) return;
+  PR.forEach(k => { qd.owed[k] = set ? n : Math.min(1e6, qd.owed[k] + n); });
+  qSave(); qAll();
+  $('#qdSetMsg').textContent = L().qdSetOk;
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+$('#qdEst').addEventListener('input', ev => {
+  const i = ev.target.closest('[data-e]'); if (!i) return;
+  qd.est[i.dataset.e] = String(i.value).slice(0, 20); $('#qdSetMsg').textContent = ''; qSave(); qEstRender();
+});
+$('#qdEdit').addEventListener('change', ev => {
+  const i = ev.target.closest('[data-w]'); if (!i) return;
+  qd[i.dataset.w][i.dataset.k] = int0(i.value); i.value = qd[i.dataset.w][i.dataset.k];
+  qSave(); qSumRender(); qRow(i.dataset.k);
+});
+let qResetT = null;
+$('#qdEdit').addEventListener('click', ev => {
+  const b = ev.target.closest('#qdReset'); if (!b) return;
+  if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = L().qdResetSure; clearTimeout(qResetT); qResetT = setTimeout(() => { b.classList.remove('sure'); b.textContent = L().qdReset; }, 4000); return; }
+  clearTimeout(qResetT); const est = qd.est; qd = QDEF(); qd.est = est; qSave(); buildQadha();
+});
+$('#qdBack').addEventListener('click', async ev => {
+  const msg = $('#qdBackMsg'), box = $('#qdBox'), txt = $('#qdTxt');
+  if (ev.target.closest('#qdCopy')) {
+    const data = JSON.stringify({app:'mawquta-qadha', v:1, date:iso(todayD()), owed:qd.owed, done:qd.done, log:qd.log});
+    try { await navigator.clipboard.writeText(data); msg.textContent = L().qdCopied; box.hidden = true; }
+    catch (e) { msg.textContent = L().qdCopyFail; box.hidden = false; $('#qdTxtL').hidden = true; $('#qdRestoreGo').hidden = true; txt.value = data; txt.focus(); txt.select(); }
+  } else if (ev.target.closest('#qdRestore')) {
+    box.hidden = false; $('#qdTxtL').hidden = false; $('#qdRestoreGo').hidden = false; txt.value = ''; msg.textContent = ''; txt.focus();
+  } else if (ev.target.closest('#qdRestoreGo')) {
+    let o = null; try { o = JSON.parse(txt.value.trim()); } catch (e) {}
+    if (!o || typeof o !== 'object' || !o.owed || typeof o.owed !== 'object') { msg.textContent = L().qdBad; return; }
+    const est = qd.est; qd = qLoad(o); qd.est = est; qSave(); buildQadha(); $('#qdBackD').open = true; $('#qdBackMsg').textContent = L().qdRestored;
+  }
+});
+
 // ---------- static texts, views ----------
 function renderStatic() {
   const l = L(), h = document.documentElement;
@@ -923,6 +1171,7 @@ function showView(force) {
   if (v !== 'qibla' && compassOn) stopCompass();
   if (v === 'bedetider') { if (sameD(view, curDay) || sameD(view, todayD())) goNow(); else requestAnimationFrame(() => go(slideIdx, false)); }
   if (v === 'sol') requestAnimationFrame(() => drawSky());
+  if (v === 'qadha') qSumRender();
   window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', () => showView());
@@ -935,11 +1184,11 @@ function renderAbout() {
     + sec(l.hOv, [l.monthNote]) + sec(l.hForbid, [l.fNote]) + sec(l.hQibla, [l.qMethod, sun.length ? sun.join(' ') : l.qNoSun]) + sec(l.aTitle, [l.aNote]);
 }
 function refresh(keep) { const d = renderNow(); renderDay(keep); renderOverview(); buildDial(); renderSun(d); renderAbout(); }
-function renderAll() { renderStatic(); refresh(true); renderAdhan(); }
+function renderAll() { renderStatic(); refresh(true); renderAdhan(); buildQadha(); }
 function tick() {
   const was = curPrayer + JSON.stringify(curDay), onNow = sameD(view, curDay);
   const t = JSON.stringify(todayD());
-  if (t !== lastToday) { lastToday = t; ovDate = todayD(); renderOverview(); buildDial(); }
+  if (t !== lastToday) { lastToday = t; ovDate = todayD(); renderOverview(); buildDial(); qSumRender(); }
   const d = renderNow(); renderSun(d);
   if (curPrayer + JSON.stringify(curDay) !== was && onNow) { view = curDay; renderDay(false); }
 }
@@ -951,7 +1200,7 @@ window.addEventListener('pageshow', e => { if (e.persisted) resume(); });
 const pwa = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 function fitH() { if (!pwa) return; const land = matchMedia('(orientation: landscape)').matches, a = screen.width, b = screen.height; document.documentElement.style.setProperty('--fullH', (land ? Math.min(a, b) : Math.max(a, b)) + 'px'); }
 if (pwa) { document.documentElement.classList.add('pwa'); fitH(); addEventListener('resize', fitH); addEventListener('orientationchange', fitH); }
-renderStatic(); renderNow(); view = curDay; refresh(false); renderAdhan(); showView(); applyWake();
+renderStatic(); renderNow(); view = curDay; refresh(false); renderAdhan(); buildQadha(); showView(); applyWake();
 try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !/claude\.ai|claudeusercontent|anthropic/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 }
 
