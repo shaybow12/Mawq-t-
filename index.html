@@ -24,6 +24,9 @@
 :root[data-mode=dark]{color-scheme:dark!important;--bg:#1e2125;--card:#2a2e34;--sunk:#24272c;--ink:#f4efe3;--mut:#a7a091;--line:#3a3f46;--gold:#f2c75c;--fad:#f2c75c;--ikh:#7cc4a0;--jaw:#8fb0da;--mak:#f0a35e;--har:#f07d6e;--nav:rgba(30,33,37,.94);--b1:#f8dc86;--ic1:#30343a;--ic2:#1b1d21;--ig1:#f8dc86;--ig2:#dda13a;--b2:#dda13a}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
+/* iOS hjemmeskærm: dokumentet skal altid være mindst så højt som skærmen, ellers lægger iOS menulinjen for højt */
+html.pwa{min-height:calc(max(100lvh,var(--fullH,0px)) + 1px)}
+.sbar{position:fixed;top:0;left:0;right:0;z-index:25;pointer-events:none;height:calc(env(safe-area-inset-top,0px) + 22px);background:linear-gradient(180deg,var(--bg) 0,var(--bg) env(safe-area-inset-top,0px),transparent 100%)}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,"Noto Naskh Arabic",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 :lang(ar) body,.ar{font-family:"Noto Naskh Arabic",Amiri,serif}
 h1,h2,h3{font-family:Poppins,"Noto Naskh Arabic",sans-serif;font-weight:600;line-height:1.15;margin:0}
@@ -45,7 +48,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 <body>
 
 <style>
-.top{padding-top:max(12px,env(safe-area-inset-top,0px));padding-bottom:6px}
+.top{padding-top:max(14px,calc(env(safe-area-inset-top,0px) + 30px));padding-bottom:8px}
 .brand{display:flex;align-items:center;gap:12px}
 .logo{width:44px;height:44px;flex:none;border-radius:11px;box-shadow:0 0 0 1px var(--line)}
 .brand h1{font-family:"Aref Ruqaa",Amiri,serif;font-weight:700;font-size:26px;line-height:1;background:linear-gradient(180deg,var(--b1),var(--b2));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -55,6 +58,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 .alarm[hidden]{display:none}
 .alarm button{background:#2b2823;color:#f8dc86;border:0;font-weight:600}
 </style>
+<div class="sbar" aria-hidden="true"></div>
 <header class="top wrap">
   <div class="brand">
     <svg class="logo" viewBox="0 0 1024 1024" aria-hidden="true"><defs><linearGradient id="lg-g" gradientUnits="userSpaceOnUse" x1="0" y1="170" x2="0" y2="820"><stop offset="0" style="stop-color:var(--ig1)"/><stop offset="1" style="stop-color:var(--ig2)"/></linearGradient></defs><defs><linearGradient id="lg-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--ic1)"/><stop offset="1" style="stop-color:var(--ic2)"/></linearGradient></defs><rect width="1024" height="1024" rx="224" fill="url(#lg-bg)"/><g fill="none" stroke="#E9B54B" stroke-opacity=".09" stroke-width="6"><path d="M512 352 L560 400 L628 400 L628 468 L676 516 L628 564 L628 632 L560 632 L512 680 L464 632 L396 632 L396 564 L348 516 L396 468 L396 400 L464 400 Z" transform="translate(-300 -300) scale(1.0)"/><path d="M512 352 L560 400 L628 400 L628 468 L676 516 L628 564 L628 632 L560 632 L512 680 L464 632 L396 632 L396 564 L348 516 L396 468 L396 400 L464 400 Z" transform="translate(300 -300)"/><path d="M512 352 L560 400 L628 400 L628 468 L676 516 L628 564 L628 632 L560 632 L512 680 L464 632 L396 632 L396 564 L348 516 L396 468 L396 400 L464 400 Z" transform="translate(-300 300)"/><path d="M512 352 L560 400 L628 400 L628 468 L676 516 L628 564 L628 632 L560 632 L512 680 L464 632 L396 632 L396 564 L348 516 L396 468 L396 400 L464 400 Z" transform="translate(300 300)"/></g><g transform="translate(0 0) scale(1.0)"><path d="M262 812 V478 A296 296 0 0 1 512 176 A296 296 0 0 1 762 478 V812" fill="none" stroke="url(#lg-g)" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/><path d="M318 708 Q512 120 706 708" fill="none" stroke="url(#lg-g)" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 26" opacity=".75"/><circle cx="430" cy="470" r="60" fill="url(#lg-g)"/><line x1="318" y1="736" x2="706" y2="736" stroke="url(#lg-g)" stroke-width="6" stroke-linecap="round" opacity=".22"/><line x1="560" y1="736" x2="560" y2="584" stroke="url(#lg-g)" stroke-width="22" stroke-linecap="round"/><line x1="571" y1="736" x2="700" y2="736" stroke="url(#lg-g)" stroke-width="22" stroke-linecap="round" opacity=".32"/></g></svg>
@@ -574,17 +578,18 @@ const timeline = d => {
 function current() {
   const t = todayD(), now = Date.now();
   const days = [-1, 0, 1].map(n => C.day(C.shift(t, n), loc(), st.cfg));
-  const segs = days.flatMap(timeline).sort((a, b) => a.from - b.from);
+  const segs = days.flatMap((d, n) => timeline(d).map(s => ({...s, day:n - 1}))).sort((a, b) => a.from - b.from);
   const i = segs.findIndex(s => s.from <= now && now < s.to);
   return {today:days[1], segs, i, now};
 }
 
 // ---------- now card ----------
-let curPrayer = 'fajr', curPeriod = 'day';
+let curPrayer = 'fajr', curPeriod = 'day', curDay = todayD();
 function renderNow() {
   const l = L(), {today:d, segs, i, now} = current(), cur = segs[i], nx = segs[i + 1];
   if (cur) {
     curPrayer = cur.prayer || 'dhuhr';
+    curDay = cur.prayer ? C.shift(todayD(), cur.day) : todayD();
     $('#nowName').textContent = cur.prayer ? l.p[cur.prayer] : l.gap;
     $('#nowAr').textContent = cur.prayer && st.lang !== 'ar' ? AR[cur.prayer] : '';
     $('#nowStatus').innerHTML = `<i style="background:${COL[cur.status]}"></i>${esc(l.s[cur.status])}`;
@@ -627,6 +632,8 @@ function renderDay(keep) {
   if (!keep) slideIdx = PR.indexOf(curPrayer) + 1;
   requestAnimationFrame(() => go(slideIdx, false));
 }
+const sameD = (a, b) => a.y === b.y && a.m === b.m && a.d === b.d;
+function goNow() { renderNow(); view = curDay; renderDay(false); }
 function go(i, smooth) {
   slideIdx = i;
   car.scrollTo({left:i * car.clientWidth, behavior:smooth ? 'smooth' : 'auto'});
@@ -651,7 +658,7 @@ $('#dots').addEventListener('click', e => { const b = e.target.closest('button')
 new ResizeObserver(() => go(slideIdx, false)).observe(car);
 $('#prev').addEventListener('click', () => { view = C.shift(view, -1); renderDay(true); });
 $('#next').addEventListener('click', () => { view = C.shift(view, 1); renderDay(true); });
-$('#today').addEventListener('click', () => { view = todayD(); renderDay(false); });
+$('#today').addEventListener('click', goNow);
 
 // ---------- overview (week / month) ----------
 const isoWeek = d => { const t = new Date(Date.UTC(d.y, d.m - 1, d.d)); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y0) / 86400000 + 1) / 7); };
@@ -914,7 +921,7 @@ function showView(force) {
   VIEWS.forEach(x => { $('#v-' + x).hidden = x !== v; });
   $$('.tabs a').forEach(a => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (v !== 'qibla' && compassOn) stopCompass();
-  if (v === 'bedetider') requestAnimationFrame(() => go(slideIdx, false));
+  if (v === 'bedetider') { if (sameD(view, curDay) || sameD(view, todayD())) goNow(); else requestAnimationFrame(() => go(slideIdx, false)); }
   if (v === 'sol') requestAnimationFrame(() => drawSky());
   window.scrollTo(0, 0);
 }
@@ -929,12 +936,22 @@ function renderAbout() {
 }
 function refresh(keep) { const d = renderNow(); renderDay(keep); renderOverview(); buildDial(); renderSun(d); renderAbout(); }
 function renderAll() { renderStatic(); refresh(true); renderAdhan(); }
-setInterval(() => {
+function tick() {
+  const was = curPrayer + JSON.stringify(curDay), onNow = sameD(view, curDay);
   const t = JSON.stringify(todayD());
-  if (t !== lastToday) { lastToday = t; view = todayD(); ovDate = todayD(); renderDay(false); renderOverview(); buildDial(); }
+  if (t !== lastToday) { lastToday = t; ovDate = todayD(); renderOverview(); buildDial(); }
   const d = renderNow(); renderSun(d);
-}, 30000);
-renderStatic(); refresh(false); renderAdhan(); showView(); applyWake();
+  if (curPrayer + JSON.stringify(curDay) !== was && onNow) { view = curDay; renderDay(false); }
+}
+setInterval(tick, 30000);
+// back in the app (from the home screen or another app): always open the prayer whose time we are in
+function resume() { if (document.visibilityState !== 'visible') return; tick(); goNow(); }
+document.addEventListener('visibilitychange', resume);
+window.addEventListener('pageshow', e => { if (e.persisted) resume(); });
+const pwa = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+function fitH() { if (!pwa) return; const land = matchMedia('(orientation: landscape)').matches, a = screen.width, b = screen.height; document.documentElement.style.setProperty('--fullH', (land ? Math.min(a, b) : Math.max(a, b)) + 'px'); }
+if (pwa) { document.documentElement.classList.add('pwa'); fitH(); addEventListener('resize', fitH); addEventListener('orientationchange', fitH); }
+renderStatic(); renderNow(); view = curDay; refresh(false); renderAdhan(); showView(); applyWake();
 try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !/claude\.ai|claudeusercontent|anthropic/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 }
 
