@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="da" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mawqūtā bedetider</title>
+<meta name="claude:search" content="Mawqūtā is a phone-style prayer-times app for the Shafi'i school with a bottom tab bar: prayer times shown one prayer at a time in an endless swipe carousel, a week or month overview table, a live qibla compass that turns with the phone, a sun page with the sun's path, a shadow check for a 1 m object and the forbidden times for voluntary prayer, and a more page with adhan on/off, language, theme and settings. Each prayer shows fadila, ikhtiyar, permitted time with and without karaha, the haram limit and when it ends. It is styled in charcoal and gold with a cream light mode and works in Danish, English and Arabic, like a salah timetable or adhan app.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mawqūtā">
+<meta name="theme-color" content="#f8f2e4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e2125" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@700&family=Noto+Naskh+Arabic:wght@400;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--ic1:light-dark(#fff8ea,#30343a);--ic2:light-dark(#f3e3bd,#1b1d21);--ig1:light-dark(#edbe58,#f8dc86);--ig2:light-dark(#c4881f,#dda13a);--b1:light-dark(#d9a13a,#f8dc86);--b2:light-dark(#a06a16,#dda13a);--bg:light-dark(#f8f2e4,#1e2125);--card:light-dark(#fffbf2,#2a2e34);--sunk:light-dark(#f1e8d3,#24272c);--ink:light-dark(#2b2823,#f4efe3);--mut:light-dark(#85796a,#a7a091);--line:light-dark(#eadfc6,#3a3f46);--gold:light-dark(#a87a0c,#f2c75c);--g1:#f8dc86;--g2:#dda13a;--onGold:#2b2823;--fad:light-dark(#b8860b,#f2c75c);--ikh:light-dark(#4e8a6e,#7cc4a0);--jaw:light-dark(#5b7ba6,#8fb0da);--mak:light-dark(#d07a2d,#f0a35e);--har:light-dark(#c2453a,#f07d6e);--nav:light-dark(rgba(255,251,242,.94),rgba(30,33,37,.94))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light]{color-scheme:light!important;--bg:#f8f2e4;--card:#fffbf2;--sunk:#f1e8d3;--ink:#2b2823;--mut:#85796a;--line:#eadfc6;--gold:#a87a0c;--fad:#b8860b;--ikh:#4e8a6e;--jaw:#5b7ba6;--mak:#d07a2d;--har:#c2453a;--nav:rgba(255,251,242,.94);--b1:#d9a13a;--ic1:#fff8ea;--ic2:#f3e3bd;--ig1:#edbe58;--ig2:#c4881f;--b2:#a06a16}
+:root[data-mode=dark]{color-scheme:dark!important;--bg:#1e2125;--card:#2a2e34;--sunk:#24272c;--ink:#f4efe3;--mut:#a7a091;--line:#3a3f46;--gold:#f2c75c;--fad:#f2c75c;--ikh:#7cc4a0;--jaw:#8fb0da;--mak:#f0a35e;--har:#f07d6e;--nav:rgba(30,33,37,.94);--b1:#f8dc86;--ic1:#30343a;--ic2:#1b1d21;--ig1:#f8dc86;--ig2:#dda13a;--b2:#dda13a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,"Noto Naskh Arabic",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+:lang(ar) body,.ar{font-family:"Noto Naskh Arabic",Amiri,serif}
+h1,h2,h3{font-family:Poppins,"Noto Naskh Arabic",sans-serif;font-weight:600;line-height:1.15;margin:0}
+:lang(ar) h2,:lang(ar) h3{font-family:"Noto Naskh Arabic",Amiri,serif}
+.wrap{max-width:680px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button,select{min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,.car:focus-visible{outline:3px solid var(--g2);outline-offset:2px}
+.primary,.seg button[aria-pressed=true]{background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--onGold);border-color:transparent;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;margin-bottom:14px}
+.card h3{font-size:19px;margin-bottom:10px}
+.mut{color:var(--mut)}
+.small{font-size:13px;color:var(--mut);margin:10px 0 0}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding-top:max(12px,env(safe-area-inset-top,0px));padding-bottom:6px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;flex:none;border-radius:11px;box-shadow:0 0 0 1px var(--line)}
+.brand h1{font-family:"Aref Ruqaa",Amiri,serif;font-weight:700;font-size:26px;line-height:1;background:linear-gradient(180deg,var(--b1),var(--b2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.brand b{color:var(--ink);font-weight:600}
+.alarm{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--onGold);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;padding:10px 16px;font-weight:600}
+.alarm[hidden]{display:none}
+.alarm button{background:#2b2823;color:#f8dc86;border:0;font-weight:600}
+</style>
+<header class="top wrap">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 1024 1024" aria-hidden="true"><defs><linearGradient id="lg-g" gradientUnits="userSpaceOnUse" x1="0" y1="170" x2="0" y2="820"><stop offset="0" style="stop-color:var(--ig1)"/><stop offset="1" style="stop-color:var(--ig2)"/></linearGradient></defs><defs><linearGradient id="lg-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--ic1)"/><stop offset="1" style="stop-color:var(--ic2)"/></linearGradient></defs><rect width="1024" height="1024" rx="224" fill="url(#lg-bg)"/><g fill="none" stroke="#E9B54B" stroke-opacity=".09" stroke-width="6"><path d="M512 352 L560 400 L628 400 L628 468 L676 516 L628 564 L628 632 L560 632 L512 680 L464 632 L396 632 L396 564 L348 516 L396 468 L396 400 L464 400 Z" transform="translate(-300 -300) scale(1.0)"/><path d="M512 352 L560 400 L628 400 L628 468 L676 516 L628 564 L628 632 L560 632 L512 680 L464 632 L396 632 L396 564 L348 516 L396 468 L396 400 L464 400 Z" transform="translate(300 -300)"/><path d="M512 352 L560 400 L628 400 L628 468 L676 516 L628 564 L628 632 L560 632 L512 680 L464 632 L396 632 L396 564 L348 516 L396 468 L396 400 L464 400 Z" transform="translate(-300 300)"/><path d="M512 352 L560 400 L628 400 L628 468 L676 516 L628 564 L628 632 L560 632 L512 680 L464 632 L396 632 L396 564 L348 516 L396 468 L396 400 L464 400 Z" transform="translate(300 300)"/></g><g transform="translate(0 0) scale(1.0)"><path d="M262 812 V478 A296 296 0 0 1 512 176 A296 296 0 0 1 762 478 V812" fill="none" stroke="url(#lg-g)" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/><path d="M318 708 Q512 120 706 708" fill="none" stroke="url(#lg-g)" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 26" opacity=".75"/><circle cx="430" cy="470" r="60" fill="url(#lg-g)"/><line x1="318" y1="736" x2="706" y2="736" stroke="url(#lg-g)" stroke-width="6" stroke-linecap="round" opacity=".22"/><line x1="560" y1="736" x2="560" y2="584" stroke="url(#lg-g)" stroke-width="22" stroke-linecap="round"/><line x1="571" y1="736" x2="700" y2="736" stroke="url(#lg-g)" stroke-width="22" stroke-linecap="round" opacity=".32"/></g></svg>
+    <div><h1 lang="ar" dir="rtl">موقوتا</h1><p><b>Mawqūtā</b> · <span id="cityName">København</span></p></div>
+  </div>
+</header>
+<div id="alarm" class="alarm" role="alert" hidden><span id="alarmText"></span><button id="alarmStop" type="button" data-i="aStop">Stop</button></div>
+
+<style>
+.view[hidden]{display:none}
+.now{background:linear-gradient(160deg,var(--g1),var(--g2));color:var(--onGold);border-radius:24px;padding:18px 18px 16px;margin:8px 0 14px;position:relative;overflow:hidden}
+.now::after{content:"";position:absolute;inset:auto -50px -70px auto;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.18)}
+.now>*{position:relative;z-index:1}
+.now .lbl{margin:0;font-size:13px;font-weight:500;opacity:.75}
+.now h2{font-size:40px}
+.now .arn{font-size:24px;opacity:.7;margin-inline-start:8px;font-weight:400}
+.chip{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;background:#2b2823;color:#f8dc86;font-weight:600;font-size:14px;margin:8px 0 4px}
+.chip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:7px}
+.now p{margin:4px 0;font-size:14px}
+.warn{background:rgba(43,40,35,.12);border-radius:10px;padding:5px 9px;font-weight:600}
+.strip{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.strip li{background:rgba(255,255,255,.45);border-radius:12px;padding:6px 4px;font-size:11px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strip li b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.strip li.on{background:#2b2823;color:#f8dc86}
+@media(max-width:400px){.strip{grid-template-columns:repeat(3,minmax(0,1fr))}.strip li{font-size:12px}}
+.dayhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}
+.dayhead h2{font-size:17px}
+.dayhead p{margin:0;font-size:12px;color:var(--mut)}
+.nav{display:flex;gap:6px;flex:none}
+.nav button{padding:0 12px}
+[dir=rtl] .arw{transform:scaleX(-1)}
+.notice{background:var(--card);border:1px solid var(--line);border-inline-start:5px solid var(--g2);border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:14px}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:24px;overscroll-behavior-x:contain}
+.car::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always}
+.slide .card{margin:0}
+.pc .hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.pc h3{font-size:28px;margin:0}
+.pc .arn{color:var(--gold);font-size:24px}
+.pc .span{font-variant-numeric:tabular-nums;font-weight:600;margin:2px 0 14px;color:var(--mut)}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line);margin-bottom:14px}
+.bar i{display:block;height:100%}
+.rows{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px;align-items:center}
+.rows dt{width:12px;height:12px;border-radius:4px}
+.rows dd{margin:0}
+.rows dd.t{font-variant-numeric:tabular-nums;font-weight:600;text-align:end;white-space:nowrap}
+.carnav{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 4px}
+.dots{display:flex;gap:2px}
+.dots button{min-height:44px;min-width:28px;padding:0;border:0;background:none;display:grid;place-items:center}
+.dots button i{display:block;width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots button[aria-current=true] i{width:22px;border-radius:4px;background:var(--g2)}
+.verse{text-align:center;margin:26px 0 8px}
+.verse .v{font-family:Amiri,serif;font-size:24px;margin:0;color:var(--gold)}
+.verse p{margin:2px 0;font-size:13px;color:var(--mut)}
+</style>
+<main>
+<section class="view wrap" id="v-bedetider">
+  <div class="now" aria-live="polite">
+    <p class="lbl" data-i="now">Nu</p>
+    <h2><span id="nowName">…</span><span id="nowAr" class="arn ar" lang="ar"></span></h2>
+    <span id="nowStatus" class="chip">…</span>
+    <p id="nowNext"></p>
+    <p id="nowForbid" class="warn" hidden></p>
+    <ol class="strip" id="strip"></ol>
+  </div>
+  <div class="dayhead">
+    <div><h2 id="dayTitle">…</h2><p id="hijri"></p></div>
+    <div class="nav"><button class="arw" id="prev" aria-label="Forrige dag">‹</button><button id="today" data-i="today">I dag</button><button class="arw" id="next" aria-label="Næste dag">›</button></div>
+  </div>
+  <p class="notice" id="taqdir" hidden></p>
+  <div class="car" id="car" tabindex="0" dir="ltr" aria-roledescription="karrusel"></div>
+  <div class="carnav" dir="ltr"><button id="cprev" aria-label="Forrige bøn">‹</button><div class="dots" id="dots"></div><button id="cnext" aria-label="Næste bøn">›</button></div>
+  <div class="verse"><p class="v" lang="ar" dir="rtl">إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا</p><p data-i="verse">“Bønnen er pålagt de troende til fastsatte tider.” — an-Nisāʾ 4:103</p></div>
+</section>
+
+<style>
+.ovt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 12px;flex-wrap:wrap}
+.ovt h2{font-size:22px}
+.ov table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+.ov th,.ov td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start}
+.ov th{color:var(--gold);font-weight:600;font-size:13px}
+.ov tr.on td{background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--onGold);font-weight:600}
+.ov td:first-child{white-space:nowrap}
+@media(max-width:420px){.ov th,.ov td{padding:7px 3px;font-size:12.5px}}
+</style>
+<section class="view wrap ov" id="v-oversigt" hidden>
+  <div class="ovt"><div class="seg"><button id="ovWeek" aria-pressed="true" data-i="week">Uge</button><button id="ovMonth" aria-pressed="false" data-i="month">Måned</button></div>
+    <div class="nav"><button class="arw" id="ovPrev" aria-label="Forrige">‹</button><button class="arw" id="ovNext" aria-label="Næste">›</button></div></div>
+  <h2 id="ovTitle" style="font-size:20px;margin-bottom:10px">…</h2>
+  <div class="card" style="padding:6px 10px 10px"><div class="scroll"><table id="ovTable"></table></div></div>
+</section>
+
+<style>
+.compass{position:relative;width:min(84vw,320px);aspect-ratio:1;margin:6px auto 0}
+.compass svg{position:absolute;inset:0;width:100%;height:100%}
+#dial{transition:transform .25s linear;transform-origin:50% 50%}
+.compass.on .ring{stroke:var(--g2);stroke-width:6}
+.qbig{font-size:46px;font-weight:600;text-align:center;line-height:1;margin:12px 0 2px;color:var(--gold)}
+.qbig small{font-size:22px;color:var(--mut);margin-inline-start:6px}
+.qstat{text-align:center;font-weight:600;font-size:18px;min-height:28px;margin:6px 0}
+.qstat.ok{color:var(--gold)}
+.ctr{text-align:center}
+</style>
+<section class="view wrap" id="v-qibla" hidden>
+  <div class="card" id="qCard">
+    <div class="compass" id="compassBox">
+      <svg viewBox="0 0 300 300" aria-hidden="true"><g id="dial"></g></svg>
+      <svg viewBox="0 0 300 300" aria-hidden="true"><path d="M150 4 L140 24 L160 24 Z" fill="var(--har)"/></svg>
+    </div>
+    <p class="qstat" id="qStat"></p>
+    <p class="ctr"><button class="primary" id="qBtn" type="button">Start kompas</button></p>
+    <p class="qbig" id="qBig">…</p>
+    <p class="ctr mut" id="qExact" style="font-size:14px;margin:0"></p>
+  </div>
+</section>
+
+<style>
+#sky{width:100%;display:block;height:300px}
+.sh{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) auto;gap:8px 10px;align-items:center;font-size:14px}
+.sh i{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--g1),var(--g2))}
+</style>
+<section class="view wrap" id="v-sol" hidden>
+  <div class="card" style="padding:12px 12px 0;overflow:hidden"><svg id="sky" role="img" aria-label="Solens bane i dag"></svg></div>
+  <div class="card" id="solShadow"></div>
+  <div class="card" id="solForbid"></div>
+</section>
+
+<style>
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.sw input{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;cursor:pointer;flex:none;margin:0;transition:background .2s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw input:checked{background:var(--g2)}
+.sw input:checked::after{transform:translateX(20px)}
+.toggles{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.toggles label{display:flex;align-items:center;gap:7px;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--sunk);font-size:14px}
+.toggles input{width:18px;height:18px;accent-color:var(--g2)}
+.row2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+details{border-top:1px solid var(--line);padding:4px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;min-height:46px;display:flex;align-items:center;font-size:17px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px 16px;margin:10px 0 14px}
+.grid label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.grid input{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px}
+.grid input[aria-invalid=true]{border-color:var(--har);border-width:2px}
+fieldset{border:0;padding:0;margin:0}
+legend{font-weight:600;font-size:15px;padding:0;margin-top:8px}
+.chk{display:flex!important;align-items:center;gap:10px;color:var(--ink)!important}
+.about p{font-size:14px}
+.about h4{font-size:15px;margin:14px 0 2px;color:var(--gold)}
+</style>
+<section class="view wrap" id="v-mere" hidden>
+  <div class="card">
+    <h3 data-i="aTitle">Adhan</h3>
+    <label class="sw" for="aOn"><span data-i="aSwitch">Adhan-notifikation</span><input type="checkbox" id="aOn" role="switch"></label>
+    <div id="aMore"></div>
+  </div>
+  <div class="card">
+    <div class="row2"><h3 data-i="lang" style="margin:0">Sprog</h3><div class="seg"><button id="l-da" aria-pressed="true">Dansk</button><button id="l-en" aria-pressed="false">English</button><button id="l-ar" aria-pressed="false" lang="ar">العربية</button></div></div>
+    <div class="row2" style="margin-top:12px"><h3 data-i="theme" style="margin:0">Tema</h3><div class="seg" id="modes"><button data-m="auto" aria-pressed="true">Auto</button><button data-m="light" aria-pressed="false">Lys</button><button data-m="dark" aria-pressed="false">Mørk</button></div></div>
+    <div class="row2" style="margin-top:12px"><label for="city"><h3 data-i="place" style="margin:0">Sted</h3></label>
+      <select id="city"><option value="gps">Min position</option><option value="cph">København</option><option value="rod">Rødovre</option><option value="aar">Aarhus</option><option value="ode">Odense</option><option value="aal">Aalborg</option><option value="esb">Esbjerg</option><option value="custom">Egne koordinater</option></select></div>
+    <p class="small" id="gpsMsg" aria-live="polite"></p>
+  </div>
+  <div class="card">
+    <details id="setd">
+      <summary data-i="settings">Indstillinger</summary>
+      <p class="small" data-i="saved">Ændringer gemmes i denne browser og slår straks igennem i alle tider.</p>
+      <form id="form" autocomplete="off"></form>
+      <button id="reset" type="button" data-i="reset">Nulstil til standard</button>
+    </details>
+    <details class="about" id="about">
+      <summary data-i="aboutTitle">Sådan regner appen</summary>
+      <div id="aboutBody"></div>
+    </details>
+  </div>
+  <p class="small ctr" data-i="tz">Tiderne vises i din enheds tidszone.</p>
+</section>
+</main>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--nav);border-top:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs .in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:62px;color:var(--mut);text-decoration:none;font-size:11px;font-weight:500}
+.tabs a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs a[aria-current=page]{color:var(--gold)}
+.tabs a[aria-current=page] svg{stroke-width:2.2}
+</style>
+<nav class="tabs" aria-label="Menu"><div class="in">
+  <a href="#bedetider" data-v="bedetider"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i="t_bedetider">Bedetider</span></a>
+  <a href="#oversigt" data-v="oversigt"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span data-i="t_oversigt">Oversigt</span></a>
+  <a href="#qibla" data-v="qibla"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span data-i="t_qibla">Qibla</span></a>
+  <a href="#sol" data-v="sol"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><span data-i="t_sol">Sol</span></a>
+  <a href="#mere" data-v="mere"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span data-i="t_mere">Mere</span></a>
+</div></nav>
+
+<script>
+const Calc = (() => {
+  const R = Math.PI / 180, H = 3600000, MIN = 60000, DAY = 86400000;
+  const sunPos = ms => {
+    const t = (ms / DAY + 2440587.5 - 2451545) / 36525;
+    const l0 = ((280.46646 + t * (36000.76983 + 0.0003032 * t)) % 360 + 360) % 360;
+    const m = 357.52911 + t * (35999.05029 - 0.0001537 * t), mr = m * R;
+    const e = 0.016708634 - t * (0.000042037 + 0.0000001267 * t);
+    const c = Math.sin(mr) * (1.914602 - t * (0.004817 + 0.000014 * t)) + Math.sin(2 * mr) * (0.019993 - 0.000101 * t) + Math.sin(3 * mr) * 0.000289;
+    const om = 125.04 - 1934.136 * t;
+    const lam = l0 + c - 0.00569 - 0.00478 * Math.sin(om * R);
+    const sec = 21.448 - t * (46.815 + t * (0.00059 - t * 0.001813));
+    const eps = 23 + (26 + sec / 60) / 60 + 0.00256 * Math.cos(om * R);
+    const dec = Math.asin(Math.sin(eps * R) * Math.sin(lam * R)) / R;
+    const y = Math.tan(eps * R / 2) ** 2, l = l0 * R;
+    const eot = 4 * (y * Math.sin(2 * l) - 2 * e * Math.sin(mr) + 4 * e * y * Math.sin(mr) * Math.cos(2 * l)
+      - 0.5 * y * y * Math.sin(4 * l) - 1.25 * e * e * Math.sin(2 * mr)) / R;
+    return { dec, eot };
+  };
+  const alt = (ms, lat, lon) => {
+    const { dec, eot } = sunPos(ms);
+    const mins = ((ms % DAY) + DAY) % DAY / MIN;
+    const ha = (mins + eot + 4 * lon) / 4 - 180;
+    const cz = Math.sin(lat * R) * Math.sin(dec * R) + Math.cos(lat * R) * Math.cos(dec * R) * Math.cos(ha * R);
+    return 90 - Math.acos(Math.max(-1, Math.min(1, cz))) / R;
+  };
+  const refr = h => h > -1 ? 1.02 / Math.tan((h + 10.3 / (h + 5.11)) * R) / 60 : 0;
+  const appAlt = (ms, lat, lon) => { const h = alt(ms, lat, lon); return h + refr(h); };
+  // date = {y,m,d}; returns ms of solar transit (istiwa')
+  const transit = (date, lon) => {
+    const ms0 = Date.UTC(date.y, date.m - 1, date.d);
+    let t = ms0 + 12 * H;
+    for (let i = 0; i < 3; i++) t = ms0 + (720 - 4 * lon - sunPos(t).eot) * MIN;
+    return t;
+  };
+  // time when altitude = target, morning (rising) or evening (setting); null if never reached
+  const event = (date, loc, target, morning, apparent) => {
+    const f = apparent ? ms => appAlt(ms, loc.lat, loc.lon) : ms => alt(ms, loc.lat, loc.lon);
+    const tr = transit(date, loc.lon);
+    let lo = morning ? tr - 12 * H : tr, hi = morning ? tr : tr + 12 * H;
+    const a = f(lo) - target, b = f(hi) - target;
+    if (morning ? !(a < 0 && b > 0) : !(a > 0 && b < 0)) return null;
+    for (let i = 0; i < 45; i++) {
+      const mid = (lo + hi) / 2, v = f(mid) - target;
+      if ((v < 0) === morning) lo = mid; else hi = mid;
+    }
+    return (lo + hi) / 2;
+  };
+  const shift = (date, n) => { const t = new Date(Date.UTC(date.y, date.m - 1, date.d + n)); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() }; };
+  const md = date => date.m * 100 + date.d;
+  const inWindow = (date, cfg) => {
+    const [fm, fd] = cfg.winFrom.split('-').map(Number), [tm, td] = cfg.winTo.split('-').map(Number);
+    const a = fm * 100 + fd, b = tm * 100 + td, x = md(date);
+    return a <= b ? x >= a && x <= b : x >= a || x <= b;
+  };
+  // the night that starts on the evening of `date`
+  const night = (date, loc, cfg) => {
+    const next = shift(date, 1);
+    const maghrib = event(date, loc, -cfg.horizon, false);
+    const shuruq = event(next, loc, -cfg.horizon, true);
+    let isha = event(date, loc, -cfg.isha, false);
+    let fajr = event(next, loc, -cfg.fajr, true);
+    let kadhib = event(next, loc, -cfg.kadhib, true);
+    const forced = inWindow(date, cfg) || isha === null || fajr === null;
+    if (!forced) return { maghrib, isha, fajr, kadhib, shuruq, taqdir: false };
+    const ref = { lat: cfg.refLat, lon: cfg.refLon };
+    const sL = event(date, ref, -cfg.horizon, false), rL = event(next, ref, -cfg.horizon, true);
+    const iL = event(date, ref, -cfg.isha, false), fL = event(next, ref, -cfg.fajr, true), kL = event(next, ref, -cfg.kadhib, true);
+    if ([sL, rL, iL, fL, maghrib, shuruq].some(v => v === null))
+      return { maghrib, isha: null, fajr: null, kadhib: null, shuruq, taqdir: true, failed: true };
+    fajr = maghrib + (fL - sL) / (rL - sL) * (shuruq - maghrib);
+    isha = maghrib + (iL - sL) / (fL - sL) * (fajr - maghrib);
+    kadhib = kL === null ? null : maghrib + (kL - sL) / (rL - sL) * (shuruq - maghrib);
+    return { maghrib, isha, fajr, kadhib, shuruq, taqdir: true, ref: { sL, iL, fL, rL } };
+  };
+  const day = (date, loc, cfg) => {
+    const tr = transit(date, loc.lon);
+    const h0 = appAlt(tr, loc.lat, loc.lon);
+    const s0 = 1 / Math.tan(h0 * R);
+    const asrAlt = Math.atan(1 / (1 + s0)) / R, ikhAlt = Math.atan(1 / (2 + s0)) / R;
+    const prev = night(shift(date, -1), loc, cfg), tonight = night(date, loc, cfg);
+    const ev = (t, m, a) => event(date, loc, t, m, a);
+    const d = {
+      date, transit: tr, noonAlt: h0, s0, asrShadow: 1 + s0, ikhShadow: 2 + s0, asrAlt, ikhAlt,
+      friday: new Date(Date.UTC(date.y, date.m - 1, date.d)).getUTCDay() === 5,
+      sadiq: prev.fajr, kadhibMorning: prev.kadhib, fajrTaqdir: prev.taqdir,
+      isfar: ev(-cfg.isfar, true), humra: ev(-cfg.humra, true), shuruq: ev(-cfg.horizon, true),
+      rumh: ev(cfg.rumh, true, true),
+      zawal: tr + cfg.zawal * MIN, forbidFrom: tr - cfg.istiwa * MIN,
+      asr: ev(asrAlt, false, true), ikh: ev(ikhAlt, false, true), gul: ev(cfg.gul, false, true),
+      maghrib: tonight.maghrib, isha: tonight.isha, fajrNext: tonight.fajr, kadhib: tonight.kadhib,
+      ishaTaqdir: tonight.taqdir, taqdirFailed: !!tonight.failed, ref: tonight.ref
+    };
+    const m = x => x * MIN, nz = (a, b) => (a === null || b === null) ? null : a + b;
+    d.prayers = {
+      fajr: { start: d.sadiq, end: d.shuruq, fadila: nz(d.sadiq, m(cfg.fadila)), ikh: d.isfar, makruh: d.humra, haram: nz(d.shuruq, -m(cfg.dur2)), taqdir: d.fajrTaqdir },
+      dhuhr: { start: d.zawal, end: d.asr, fadila: d.zawal + m(cfg.fadila), ikh: nz(d.asr, -m(cfg.dur4)), makruh: null, haram: nz(d.asr, -m(cfg.dur4)) },
+      asr: { start: d.asr, end: d.maghrib, fadila: nz(d.asr, m(cfg.fadila)), ikh: d.ikh, makruh: d.gul, haram: nz(d.maghrib, -m(cfg.dur4)) },
+      maghrib: { start: d.maghrib, end: d.isha, fadila: nz(d.maghrib, m(Math.min(cfg.fadila, cfg.maghribIkh))), ikh: nz(d.maghrib, m(cfg.maghribIkh)), makruh: null, haram: nz(d.isha, -m(cfg.dur3)) },
+      isha: { start: d.isha, end: d.fajrNext, fadila: nz(d.isha, m(cfg.fadila)), ikh: (d.maghrib !== null && d.fajrNext !== null) ? d.maghrib + (d.fajrNext - d.maghrib) / 3 : null, makruh: d.kadhib, haram: nz(d.fajrNext, -m(cfg.dur4)), taqdir: d.ishaTaqdir }
+    };
+    d.forbidden = [
+      { key: 'f1', from: d.shuruq, to: d.rumh },
+      { key: 'f2', from: d.friday ? null : d.forbidFrom, to: d.friday ? null : d.zawal, friday: d.friday },
+      { key: 'f3', from: d.gul, to: d.maghrib }
+    ];
+    return d;
+  };
+
+  const azimuth = (ms, lat, lon) => {
+    const { dec, eot } = sunPos(ms);
+    const mins = ((ms % DAY) + DAY) % DAY / MIN, h = ((mins + eot + 4 * lon) / 4 - 180) * R;
+    return (Math.atan2(Math.sin(h), Math.cos(h) * Math.sin(lat * R) - Math.tan(dec * R) * Math.cos(lat * R)) / R + 540) % 360;
+  };
+  // WGS84 geodesic (Vincenty) from a place to the Kaaba: initial bearing and distance
+  const KAABA = { lat: 21.422487, lon: 39.826206 };
+  const qibla = (lat, lon) => {
+    const a = 6378137, f = 1 / 298.257223563, b = (1 - f) * a, L = (KAABA.lon - lon) * R;
+    const U1 = Math.atan((1 - f) * Math.tan(lat * R)), U2 = Math.atan((1 - f) * Math.tan(KAABA.lat * R));
+    const s1 = Math.sin(U1), c1 = Math.cos(U1), s2 = Math.sin(U2), c2 = Math.cos(U2);
+    let l = L, lp, it = 0, sS = 0, cS = 0, sig = 0, c2A = 0, c2m = 0;
+    do {
+      const sl = Math.sin(l), cl = Math.cos(l);
+      sS = Math.sqrt((c2 * sl) ** 2 + (c1 * s2 - s1 * c2 * cl) ** 2);
+      if (sS === 0) return { bearing: 0, km: 0 };
+      cS = s1 * s2 + c1 * c2 * cl; sig = Math.atan2(sS, cS);
+      const sA = c1 * c2 * sl / sS; c2A = 1 - sA * sA; c2m = c2A ? cS - 2 * s1 * s2 / c2A : 0;
+      const k = f / 16 * c2A * (4 + f * (4 - 3 * c2A));
+      lp = l; l = L + (1 - k) * f * sA * (sig + k * sS * (c2m + k * cS * (2 * c2m * c2m - 1)));
+    } while (Math.abs(l - lp) > 1e-12 && ++it < 200);
+    const u = c2A * (a * a - b * b) / (b * b);
+    const A = 1 + u / 16384 * (4096 + u * (u * (320 - 175 * u) - 768)), B = u / 1024 * (256 + u * (u * (74 - 47 * u) - 128));
+    const dS = B * sS * (c2m + B / 4 * (cS * (2 * c2m * c2m - 1) - B / 6 * c2m * (4 * sS * sS - 3) * (4 * c2m * c2m - 3)));
+    const sl = Math.sin(l), cl = Math.cos(l);
+    return { bearing: (Math.atan2(c2 * sl, c1 * s2 - s1 * c2 * cl) / R + 360) % 360, km: b * A * (sig - dS) / 1000 };
+  };
+  // first moment on `date` when the sun (above the horizon) stands at azimuth `target`
+  const sunAt = (date, loc, target) => {
+    const tr = transit(date, loc.lon), d = x => ((azimuth(x, loc.lat, loc.lon) - target + 540) % 360) - 180;
+    for (let t = tr - 12 * H; t < tr + 12 * H; t += 5 * MIN) {
+      let lo = t, hi = t + 5 * MIN; if (!(d(lo) < 0 && d(hi) >= 0)) continue;
+      for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (d(m) < 0) lo = m; else hi = m; }
+      if (appAlt(hi, loc.lat, loc.lon) > 0) return hi;
+    }
+    return null;
+  };
+  return { sunPos, alt, appAlt, azimuth, qibla, sunAt, transit, event, night, day, shift, inWindow, MIN, H, DAY };
+})();
+
+
+</script>
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const C = Calc, MIN = C.MIN, RAD = Math.PI / 180;
+const DEF = {horizon:0.833,fajr:15,isha:15,kadhib:17,isfar:6,humra:3,rumh:4,gul:6,zawal:4,istiwa:4,fadila:20,maghribIkh:20,dur2:3,dur3:4,dur4:5,winFrom:'05-05',winTo:'08-08',refLat:51.54583,refLon:12.63056,round:true,decl:4.5};
+const CITIES = {cph:[55.6761,12.5683],rod:[55.6800,12.4540],aar:[56.1629,10.2039],ode:[55.4038,10.4024],aal:[57.0488,9.9217],esb:[55.4765,8.4594]};
+const AR = {fajr:'الفجر',shuruq:'الشروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
+const PR = ['fajr','dhuhr','asr','maghrib','isha'];
+const COL = {fadila:'var(--fad)',ikhtiyar:'var(--ikh)',jawaz:'var(--jaw)',makruh:'var(--mak)',haram:'var(--har)',none:'var(--mut)'};
+const ORDER = ['fadila','ikhtiyar','jawaz','makruh','haram'];
+const VIEWS = ['bedetider','oversigt','qibla','sol','mere'];
+const T = {
+ da:{sub:"Bedetider efter shafi'i-fiqh",t_bedetider:'Bedetider',t_oversigt:'Oversigt',t_qibla:'Qibla',t_sol:'Sol',t_mere:'Mere',
+  now:'Nu',today:'I dag',prev:'Forrige dag',nextD:'Næste dag',prevP:'Forrige bøn',nextP:'Næste bøn',car:'karrusel',
+  p:{fajr:'Fajr',shuruq:'Solopgang',dhuhr:'Dhuhr',asr:'Asr',maghrib:'Maghrib',isha:'Isha'},
+  s:{fadila:'Fadila – den bedste tid',ikhtiyar:'Ikhtiyar – foretrukken tid',jawaz:'Tilladt uden karaha',makruh:'Tilladt, men makruh',haram:'Haram at have udskudt hertil',none:'Ingen fard-bøn nu'},
+  r:{fadila:'Fadila (bedst)',ikhtiyar:'Ikhtiyar (foretrukken)',jawaz:'Tilladt uden karaha',makruh:'Tilladt med karaha',haram:'Haram'},
+  enters:'går ind',nextMorning:'næste morgen',whole:'hele tiden',gap:'Formiddag',next:'Herefter',at:'kl.',in:'om',hU:'t',mU:'min',
+  forbidTitle:'Forbudte tider for frivillig bøn',f1:'Solopgang → et spyds længde',f2:"Istiwa' → zawal",f3:'Gulning → solnedgang',fFri:'Fredag – intet forbud',
+  fNote:'Også efter du selv har bedt Fajr (til solen er et spyds længde oppe) og Asr (til solnedgang). Gælder bøn uden forudgående eller samtidig årsag.',
+  forbidNow:'Forbudt tid for frivillig bøn indtil',shTitle:'Skyggetjek – Genstand på 1m',shIstiwa:"Ved istiwa'",shAsr:'Asr går ind',shIkh:'Ikhtiyar slutter',shGul:'Gulning',shNow:'Lige nu',
+  sunNow:'Solhøjde nu',sunBelow:'Solen er under horisonten',sky:'Solens bane i dag',
+  taqdir:'Lyse nætter: Fajr og Isha er beregnet ud fra Laußig (andel af natten).',taqdirFail:'Referencestedet når ikke de valgte grader, så Fajr og Isha kan ikke beregnes. Sænk graden under Indstillinger.',
+  colDate:'Dato',week:'Uge',month:'Måned',weekN:n=>`Uge ${n}`,prevO:'Forrige',nextO:'Næste',
+  monthNote:'* Beregnet efter Laußig-reglen i de lyse nætter. Indgangstider er rundet op til helt minut.',
+  qExact:(b,k)=>`Præcist ${b}° fra geografisk nord · ${k} km til Kabaen`,
+  qMethod:'Samme metode som Google Qibla Finder: den korteste vej over jordkloden.',
+  qSun:'Solen står præcis i qibla-retningen kl. {t} – vend ansigtet mod solen.',qShadow:'Din skygge peger mod qibla kl. {t}.',qNoSun:'I dag står solen ikke i qibla-retningen, mens den er over horisonten.',
+  dirs:['N','NØ','Ø','SØ','S','SV','V','NV'],qStart:'Start kompas',qStop:'Stop kompas',qWait:'Venter på telefonens kompas …',
+  qR:d=>`Drej ${d}° til højre`,qL:d=>`Drej ${d}° til venstre`,qOk:'Du vender mod qibla',qFlat:'Hold telefonen vandret foran dig.',
+  qNo:'Telefonens kompas er ikke tilgængeligt her, fordi visningen blokerer sensoren. Brug gradtallet med telefonens eget kompas, eller brug solen.',qDenied:'Adgang til kompasset blev afvist.',
+  aTitle:'Adhan',aSwitch:'Adhan-notifikation',aWake:'Hold skærmen tændt, så adhan kan lyde',gpsFail:'Kunne ikke hente din position. Tjek at appen må bruge lokation.',gpsWait:'Henter din position …',aWhich:'Kald til bøn ved',aTest:'Afprøv adhan',aTestF:'Afprøv Fajr-adhan',aStop:'Stop',
+  aNote:'Adhan lyder, når bønnen går ind, så længe appen er åben. Til Fajr bruges adhan med aṣ-ṣalātu khayrun min an-nawm. En rigtig iPhone- eller Android-app kan kalde til bøn i baggrunden.',aBell:'Indtil appens adhan-optagelse er lagt ind, spilles en klokke.',
+  aNow:'Det er tid til',aFail:'Browseren stoppede lyden – tryk Afprøv adhan én gang.',
+  lang:'Sprog',theme:'Tema',modes:{auto:'Auto',light:'Lys',dark:'Mørk'},place:'Sted',settings:'Indstillinger',
+  saved:'Ændringer gemmes i denne browser og slår straks igennem i alle tider.',reset:'Nulstil til standard',aboutTitle:'Sådan regner appen',hOv:'Oversigten',hForbid:'Forbudte tider for frivillig bøn',hQibla:'Qibla',
+  verse:'“Bønnen er pålagt de troende til fastsatte tider.” — an-Nisāʾ 4:103',tz:'Tiderne vises i din enheds tidszone.',
+  f:{g_place:'Sted',lat:'Breddegrad (° N)',lon:'Længdegrad (° Ø)',g_deg:'Grader',fajr:'Fajr sadiq – ° under horisonten',isha:'Isha, rødt tusmørke væk – ° under',kadhib:'Fajr kadhib – ° under',isfar:'Isfar – ° under',humra:'Humra – ° under',horizon:'Solop- og nedgang – ° under',rumh:'Rumh, et spyds længde – ° over',gul:'Gulning – ° over',
+   g_min:'Minutter',zawal:"Zawal efter istiwa'",istiwa:"Forbudt før istiwa'",fadila:'Fadila efter indgang',maghribIkh:'Maghrib ikhtiyar efter solnedgang',dur2:"Varighed 2 rak'at (Fajr)",dur3:"Varighed 3 rak'at (Maghrib)",dur4:"Varighed 4 rak'at",
+   g_night:'Lyse nætter (Laußig-reglen)',winFrom:'Fra dato (MM-DD)',winTo:'Til dato (MM-DD)',refLat:'Referencested – breddegrad',refLon:'Referencested – længdegrad',round:'Rund indgang op og øvrige tider ned (ihtiyat)',
+   g_q:'Kompas',decl:'Misvisning (° øst, ca. 4,5 i Danmark)'},
+  cities:{gps:'Min position',cph:'København',rod:'Rødovre',aar:'Aarhus',ode:'Odense',aal:'Aalborg',esb:'Esbjerg',custom:'Egne koordinater'},
+  about:["Tiderne regnes ud fra solens position (NOAA/Meeus-formlerne) for den valgte dag og det valgte sted. Appen henter ingen data fra internettet, så den er altid astronomisk opdateret.",
+   "Dhuhr går ind ved zawal, et par minutter efter istiwa' (standard 4 min). Asr går ind, når skyggen af en genstand er genstandens længde plus skyggen ved istiwa'. Ikhtiyar for Asr slutter, når skyggen er to gange genstanden plus istiwa'-skyggen. Gulningen begynder ved solhøjde 6°.",
+   "Fajr og Isha regnes med solen 15° under horisonten. I de lyse nætter (5/5–8/8) bruges Laußig (51,55° N, 12,63° Ø): Isha ligger på samme andel af tiden mellem Maghrib og Fajr som i Laußig, og Fajr på samme andel af natten mellem solnedgang og solopgang som i Laußig.",
+   "Isfar, humra, fajr kadhib, rumh, fadila-tiden, Maghribs ikhtiyar og bønnernes varighed er skøn. De kan rettes under Indstillinger.",
+   "Haram-grænsen er udløbet minus bønnens varighed: at udskyde bønnen så sent, at den ikke kan nå at blive bedt helt i tide. Indgangstider rundes op og øvrige tider ned til helt minut (ihtiyat)."]},
+ en:{sub:"Shafi'i prayer times",t_bedetider:'Prayers',t_oversigt:'Overview',t_qibla:'Qibla',t_sol:'Sun',t_mere:'More',
+  now:'Now',today:'Today',prev:'Previous day',nextD:'Next day',prevP:'Previous prayer',nextP:'Next prayer',car:'carousel',
+  p:{fajr:'Fajr',shuruq:'Sunrise',dhuhr:'Dhuhr',asr:'Asr',maghrib:'Maghrib',isha:'Isha'},
+  s:{fadila:'Fadila – the best time',ikhtiyar:'Ikhtiyar – the preferred time',jawaz:'Permitted without karaha',makruh:'Permitted, but makruh',haram:'Haram to have delayed this far',none:'No obligatory prayer now'},
+  r:{fadila:'Fadila (best)',ikhtiyar:'Ikhtiyar (preferred)',jawaz:'Permitted, no karaha',makruh:'Permitted with karaha',haram:'Haram'},
+  enters:'enters',nextMorning:'next morning',whole:'the whole time',gap:'Morning',next:'Next',at:'at',in:'in',hU:'h',mU:'min',
+  forbidTitle:'Forbidden times for voluntary prayer',f1:"Sunrise → a spear's length up",f2:"Istiwa' → zawal",f3:'Yellowing → sunset',fFri:'Friday – no prohibition',
+  fNote:"Also after you have prayed Fajr (until the sun is a spear's length up) and Asr (until sunset). Applies to prayers with no preceding or simultaneous cause.",
+  forbidNow:'Forbidden time for voluntary prayer until',shTitle:'Shadow check – 1m object',shIstiwa:"At istiwa'",shAsr:'Asr enters',shIkh:'Ikhtiyar ends',shGul:'Yellowing',shNow:'Right now',
+  sunNow:'Sun altitude now',sunBelow:'The sun is below the horizon',sky:"Today's sun path",
+  taqdir:'Light nights: Fajr and Isha are calculated from Laußig (share of the night).',taqdirFail:'The reference place does not reach the chosen degrees, so Fajr and Isha cannot be calculated. Lower the degree under Settings.',
+  colDate:'Date',week:'Week',month:'Month',weekN:n=>`Week ${n}`,prevO:'Previous',nextO:'Next',
+  monthNote:'* Calculated with the Laußig rule in the light nights. Entry times are rounded up to the minute.',
+  qExact:(b,k)=>`Exactly ${b}° from true north · ${k} km to the Kaaba`,
+  qMethod:'Same method as Google Qibla Finder: the shortest path over the globe.',
+  qSun:'The sun stands exactly in the qibla direction at {t} – face the sun.',qShadow:'Your shadow points to the qibla at {t}.',qNoSun:'Today the sun does not reach the qibla direction while it is above the horizon.',
+  dirs:['N','NE','E','SE','S','SW','W','NW'],qStart:'Start compass',qStop:'Stop compass',qWait:"Waiting for the phone's compass …",
+  qR:d=>`Turn ${d}° to the right`,qL:d=>`Turn ${d}° to the left`,qOk:'You are facing the qibla',qFlat:'Hold the phone flat in front of you.',
+  qNo:"The phone's compass is not available here because this view blocks the sensor. Use the degrees with your phone's own compass, or use the sun.",qDenied:'Access to the compass was refused.',
+  aTitle:'Adhan',aSwitch:'Adhan notification',aWake:'Keep the screen on so the adhan can sound',gpsFail:'Could not get your location. Check that the app may use location.',gpsWait:'Getting your location …',aWhich:'Call to prayer for',aTest:'Test adhan',aTestF:'Test Fajr adhan',aStop:'Stop',
+  aNote:'The adhan sounds when the prayer enters, as long as the app is open. Fajr uses the adhan with aṣ-ṣalātu khayrun min an-nawm. A real iPhone or Android app can call to prayer in the background.',aBell:"Until the app's adhan recording is added, a bell plays.",
+  aNow:'It is time for',aFail:'The browser stopped the sound – tap Test adhan once.',
+  lang:'Language',theme:'Theme',modes:{auto:'Auto',light:'Light',dark:'Dark'},place:'Place',settings:'Settings',
+  saved:'Changes are saved in this browser and apply to every time at once.',reset:'Reset to defaults',aboutTitle:'How the app calculates',hOv:'The overview',hForbid:'Forbidden times for voluntary prayer',hQibla:'Qibla',
+  verse:'“Prayer is prescribed for the believers at fixed times.” — an-Nisāʾ 4:103',tz:"Times are shown in your device's time zone.",
+  f:{g_place:'Place',lat:'Latitude (° N)',lon:'Longitude (° E)',g_deg:'Degrees',fajr:'Fajr sadiq – ° below the horizon',isha:'Isha, red twilight gone – ° below',kadhib:'False dawn – ° below',isfar:'Isfar – ° below',humra:'Humra – ° below',horizon:'Sunrise and sunset – ° below',rumh:"Rumh, a spear's length – ° above",gul:'Yellowing – ° above',
+   g_min:'Minutes',zawal:"Zawal after istiwa'",istiwa:"Forbidden before istiwa'",fadila:'Fadila after entry',maghribIkh:'Maghrib ikhtiyar after sunset',dur2:"Length of 2 rak'at (Fajr)",dur3:"Length of 3 rak'at (Maghrib)",dur4:"Length of 4 rak'at",
+   g_night:'Light nights (Laußig rule)',winFrom:'From date (MM-DD)',winTo:'To date (MM-DD)',refLat:'Reference place – latitude',refLon:'Reference place – longitude',round:'Round entry up and other times down (ihtiyat)',
+   g_q:'Compass',decl:'Magnetic declination (° east, about 4.5 in Denmark)'},
+  cities:{gps:'My location',cph:'Copenhagen',rod:'Rødovre',aar:'Aarhus',ode:'Odense',aal:'Aalborg',esb:'Esbjerg',custom:'Custom coordinates'},
+  about:["Times are calculated from the sun's position (NOAA/Meeus equations) for the chosen day and place. The app downloads nothing, so it is always astronomically up to date.",
+   "Dhuhr enters at zawal, a few minutes after istiwa' (default 4 min). Asr enters when an object's shadow equals its length plus the istiwa' shadow. Asr's ikhtiyar ends when the shadow is twice the object plus the istiwa' shadow. Yellowing begins at a sun altitude of 6°.",
+   "Fajr and Isha use the sun 15° below the horizon. In the light nights (5/5–8/8) Laußig (51.55° N, 12.63° E) is used: Isha falls at the same share of the time between Maghrib and Fajr as in Laußig, and Fajr at the same share of the night between sunset and sunrise as in Laußig.",
+   "Isfar, humra, false dawn, rumh, the fadila span, Maghrib's ikhtiyar and prayer lengths are estimates and can be changed under Settings.",
+   "The haram limit is the end of the time minus the prayer's length: delaying so late that the whole prayer no longer fits. Entry times are rounded up and other times down to the minute (ihtiyat)."]},
+ ar:{sub:'مواقيت الصلاة على المذهب الشافعي',t_bedetider:'الصلاة',t_oversigt:'الجدول',t_qibla:'القبلة',t_sol:'الشمس',t_mere:'المزيد',
+  now:'الآن',today:'اليوم',prev:'اليوم السابق',nextD:'اليوم التالي',prevP:'الصلاة السابقة',nextP:'الصلاة التالية',car:'عرض متتابع',
+  p:AR,
+  s:{fadila:'وقت الفضيلة – أفضل الوقت',ikhtiyar:'وقت الاختيار',jawaz:'وقت جواز بلا كراهة',makruh:'وقت جواز مع الكراهة',haram:'وقت حرمة التأخير',none:'لا فريضة الآن'},
+  r:{fadila:'وقت الفضيلة',ikhtiyar:'وقت الاختيار',jawaz:'جواز بلا كراهة',makruh:'جواز مع الكراهة',haram:'وقت الحرمة'},
+  enters:'يدخل',nextMorning:'صباح الغد',whole:'طوال الوقت',gap:'الضحى',next:'التالي',at:'الساعة',in:'بعد',hU:'س',mU:'د',
+  forbidTitle:'أوقات النهي عن صلاة النافلة',f1:'من الشروق حتى ترتفع قدر رمح',f2:'عند الاستواء حتى الزوال',f3:'من الاصفرار حتى الغروب',fFri:'الجمعة – لا نهي',
+  fNote:'وكذلك بعد صلاة الصبح حتى ترتفع الشمس قدر رمح، وبعد صلاة العصر حتى الغروب، في صلاة ليس لها سبب متقدم ولا مقارن.',
+  forbidNow:'وقت نهي عن النافلة حتى',shTitle:'اختبار الظل – شاخص طوله متر',shIstiwa:'عند الاستواء',shAsr:'دخول العصر',shIkh:'نهاية الاختيار',shGul:'الاصفرار',shNow:'الآن',
+  sunNow:'ارتفاع الشمس الآن',sunBelow:'الشمس تحت الأفق',sky:'مسار الشمس اليوم',
+  taqdir:'الليالي البيضاء: الفجر والعشاء محسوبان بنسبة الليل في لاوسيغ.',taqdirFail:'لا تبلغ الشمس الدرجة المختارة في مكان المرجع، فلا يمكن حساب الفجر والعشاء. خفّض الدرجة في الإعدادات.',
+  colDate:'التاريخ',week:'أسبوع',month:'شهر',weekN:n=>`الأسبوع ${n}`,prevO:'السابق',nextO:'التالي',
+  monthNote:'* محسوب بطريقة لاوسيغ في الليالي البيضاء. أوقات الدخول مقرّبة إلى الدقيقة الأعلى.',
+  qExact:(b,k)=>`بالضبط ${b}° من الشمال الجغرافي · ${k} كم إلى الكعبة`,
+  qMethod:'نفس طريقة Google Qibla Finder: أقصر طريق على سطح الأرض.',
+  qSun:'تكون الشمس في اتجاه القبلة تماماً الساعة {t} – استقبل الشمس.',qShadow:'يشير ظلك إلى القبلة الساعة {t}.',qNoSun:'لا تكون الشمس اليوم في اتجاه القبلة وهي فوق الأفق.',
+  dirs:['ش','ش ق','ق','ج ق','ج','ج غ','غ','ش غ'],qStart:'تشغيل البوصلة',qStop:'إيقاف البوصلة',qWait:'في انتظار بوصلة الهاتف …',
+  qR:d=>`استدر ${d}° إلى اليمين`,qL:d=>`استدر ${d}° إلى اليسار`,qOk:'أنت الآن مستقبل القبلة',qFlat:'أمسك الهاتف أفقياً أمامك.',
+  qNo:'بوصلة الهاتف غير متاحة هنا لأن هذا العرض يحجب المستشعر. استعمل الدرجة مع بوصلة هاتفك، أو استعمل الشمس.',qDenied:'رُفض الوصول إلى البوصلة.',
+  aTitle:'الأذان',aSwitch:'تنبيه الأذان',aWake:'إبقاء الشاشة مضاءة ليُسمع الأذان',gpsFail:'تعذّر تحديد موقعك. تأكد من السماح للتطبيق باستخدام الموقع.',gpsWait:'جارٍ تحديد موقعك …',aWhich:'الأذان عند دخول',aTest:'تجربة الأذان',aTestF:'تجربة أذان الفجر',aStop:'إيقاف',
+  aNote:'يُرفع الأذان عند دخول الوقت ما دام التطبيق مفتوحاً، ويُرفع للفجر أذان فيه «الصلاة خير من النوم». أما تطبيق حقيقي على آيفون أو أندرويد فيمكنه رفع الأذان في الخلفية.',aBell:'إلى أن يُضاف تسجيل الأذان إلى التطبيق يُشغَّل جرس.',
+  aNow:'حان الآن وقت',aFail:'أوقف المتصفح الصوت – اضغط «تجربة الأذان» مرة واحدة.',
+  lang:'اللغة',theme:'المظهر',modes:{auto:'تلقائي',light:'فاتح',dark:'داكن'},place:'المكان',settings:'الإعدادات',
+  saved:'تُحفظ التغييرات في هذا المتصفح وتسري فوراً على جميع الأوقات.',reset:'استعادة الإعدادات الافتراضية',aboutTitle:'طريقة الحساب',hOv:'الجدول',hForbid:'أوقات النهي عن النافلة',hQibla:'القبلة',
+  verse:'سورة النساء، الآية ١٠٣',tz:'تُعرض الأوقات بتوقيت جهازك.',
+  f:{g_place:'المكان',lat:'خط العرض (° شمالاً)',lon:'خط الطول (° شرقاً)',g_deg:'الدرجات',fajr:'الفجر الصادق – درجات تحت الأفق',isha:'العشاء، مغيب الشفق الأحمر – تحت الأفق',kadhib:'الفجر الكاذب – تحت الأفق',isfar:'الإسفار – تحت الأفق',humra:'الحمرة – تحت الأفق',horizon:'الشروق والغروب – تحت الأفق',rumh:'قدر رمح – فوق الأفق',gul:'الاصفرار – فوق الأفق',
+   g_min:'الدقائق',zawal:'الزوال بعد الاستواء',istiwa:'النهي قبل الاستواء',fadila:'الفضيلة بعد الدخول',maghribIkh:'اختيار المغرب بعد الغروب',dur2:'مدة ركعتين (الفجر)',dur3:'مدة ثلاث ركعات (المغرب)',dur4:'مدة أربع ركعات',
+   g_night:'الليالي البيضاء (طريقة لاوسيغ)',winFrom:'من تاريخ (شهر-يوم)',winTo:'إلى تاريخ (شهر-يوم)',refLat:'مكان المرجع – خط العرض',refLon:'مكان المرجع – خط الطول',round:'تقريب الدخول إلى الأعلى وسائر الأوقات إلى الأسفل (احتياطاً)',
+   g_q:'البوصلة',decl:'الانحراف المغناطيسي (° شرقاً، نحو ٤٫٥ في الدنمارك)'},
+  cities:{gps:'موقعي',cph:'كوبنهاغن',rod:'رودوفره',aar:'آرهوس',ode:'أودنسه',aal:'ألبورغ',esb:'إسبيرغ',custom:'إحداثيات خاصة'},
+  about:['تُحسب الأوقات من موقع الشمس (معادلات NOAA وميوس) لليوم والمكان المختارين، دون أي اتصال بالإنترنت، فهي دائماً مطابقة للحساب الفلكي.',
+   'يدخل الظهر عند الزوال بعد الاستواء ببضع دقائق (افتراضياً ٤ دقائق). ويدخل العصر إذا صار ظل الشيء مثله زائداً على ظل الاستواء، وينتهي وقت الاختيار إذا صار ظله مثليه زائداً على ظل الاستواء. ويبدأ الاصفرار عند ارتفاع الشمس ٦ درجات.',
+   'يُحسب الفجر والعشاء عند انخفاض الشمس ١٥ درجة تحت الأفق. وفي الليالي البيضاء (٥/٥–٨/٨) يُعتمد على بلدة لاوسيغ (٥١٫٥٥° شمالاً): فيقع العشاء على نفس نسبته بين المغرب والفجر هناك، ويقع الفجر على نفس نسبته من الليل بين الغروب والشروق هناك.',
+   'الإسفار والحمرة والفجر الكاذب وقدر الرمح ومدة الفضيلة واختيار المغرب ومدة الصلاة تقديرية، ويمكن تعديلها في الإعدادات.',
+   'وقت الحرمة هو آخر الوقت ناقصاً مدة الصلاة، أي تأخير الصلاة حتى لا يتسع الوقت لها كاملة. وتُقرَّب أوقات الدخول إلى الأعلى وسائر الأوقات إلى الأسفل احتياطاً.']}
+};
+const FIELDS = [
+ ['g_place',[['lat',0.0001],['lon',0.0001]]],
+ ['g_deg',[['fajr',0.1],['isha',0.1],['kadhib',0.1],['isfar',0.1],['humra',0.1],['horizon',0.001],['rumh',0.1],['gul',0.1]]],
+ ['g_min',[['zawal',1],['istiwa',1],['fadila',1],['maghribIkh',1],['dur2',1],['dur3',1],['dur4',1]]],
+ ['g_night',[['winFrom','md'],['winTo','md'],['refLat',0.0001],['refLon',0.0001],['round','chk']]],
+ ['g_q',[['decl',0.1]]]
+];
+
+// ---------- state ----------
+const ADEF = {on:false, prayers:{fajr:true, dhuhr:true, asr:true, maghrib:true, isha:true}};
+let st = {lang:'da', mode:'auto', wake:false, city:'cph', lat:CITIES.cph[0], lon:CITIES.cph[1], cfg:{...DEF}, adhan:ADEF, ov:'week'};
+try { const s = JSON.parse(localStorage.getItem('mawquta.v1') || 'null'); if (s) st = {...st, ...s, cfg:{...DEF, ...(s.cfg || {})}, adhan:{on:!!(s.adhan && s.adhan.on), prayers:{...ADEF.prayers, ...((s.adhan || {}).prayers || {})}}}; } catch (e) {}
+const save = () => { try { localStorage.setItem('mawquta.v1', JSON.stringify(st)); } catch (e) {} };
+const loc = () => ({lat:st.lat, lon:st.lon});
+const L = () => T[st.lang];
+const todayD = () => { const n = new Date(); return {y:n.getFullYear(), m:n.getMonth() + 1, d:n.getDate()}; };
+const same = (a, b) => a.y === b.y && a.m === b.m && a.d === b.d;
+let view = todayD(), ovDate = todayD(), lastToday = JSON.stringify(view);
+
+// ---------- formatting ----------
+const AD = '٠١٢٣٤٥٦٧٨٩';
+const dig = s => st.lang === 'ar' ? String(s).replace(/\d/g, c => AD[c]) : String(s);
+const nf = (x, k) => { let s = x.toFixed(k); if (st.lang === 'da') s = s.replace('.', ','); if (st.lang === 'ar') s = s.replace('.', '٫'); return dig(s); };
+const pad = n => String(n).padStart(2, '0');
+const fT = (ms, mode) => {
+  if (ms === null || ms === undefined || isNaN(ms)) return '—';
+  if (st.cfg.round) ms = mode === 'up' ? Math.ceil(ms / MIN) * MIN : mode === 'down' ? Math.floor(ms / MIN) * MIN : Math.round(ms / MIN) * MIN;
+  const d = new Date(ms); return dig(pad(d.getHours()) + ':' + pad(d.getMinutes()));
+};
+const dur = ms => { const m = Math.max(0, Math.round(ms / MIN)), h = Math.floor(m / 60); return dig(h ? `${h} ${L().hU} ${m % 60} ${L().mU}` : `${m % 60} ${L().mU}`); };
+const locale = () => ({da:'da-DK', en:'en-GB', ar:'ar-u-nu-arab'})[st.lang];
+const noon = d => new Date(d.y, d.m - 1, d.d, 12);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const tpl = (s, t) => s.replace('{t}', t);
+
+// ---------- periods ----------
+const segsOf = (p, k) => {
+  const out = []; if (p.start === null || p.end === null) return out;
+  const har = Math.min(p.haram ?? p.end, p.end), mak = Math.min(p.makruh ?? har, har);
+  const e = {fadila:Math.min(p.fadila ?? p.start, mak), ikhtiyar:Math.min(p.ikh ?? p.start, mak), jawaz:mak, makruh:har, haram:p.end};
+  let a = p.start;
+  for (const s of ORDER) { const b = Math.max(a, e[s]); if (b > a) out.push({prayer:k, status:s, from:a, to:b}); a = b; }
+  return out;
+};
+const timeline = d => {
+  const out = [];
+  for (const k of PR) {
+    out.push(...segsOf(d.prayers[k], k));
+    if (k === 'fajr' && d.shuruq !== null) out.push({prayer:null, status:'none', from:d.shuruq, to:d.zawal});
+  }
+  return out;
+};
+function current() {
+  const t = todayD(), now = Date.now();
+  const days = [-1, 0, 1].map(n => C.day(C.shift(t, n), loc(), st.cfg));
+  const segs = days.flatMap(timeline).sort((a, b) => a.from - b.from);
+  const i = segs.findIndex(s => s.from <= now && now < s.to);
+  return {today:days[1], segs, i, now};
+}
+
+// ---------- now card ----------
+let curPrayer = 'fajr', curPeriod = 'day';
+function renderNow() {
+  const l = L(), {today:d, segs, i, now} = current(), cur = segs[i], nx = segs[i + 1];
+  if (cur) {
+    curPrayer = cur.prayer || 'dhuhr';
+    $('#nowName').textContent = cur.prayer ? l.p[cur.prayer] : l.gap;
+    $('#nowAr').textContent = cur.prayer && st.lang !== 'ar' ? AR[cur.prayer] : '';
+    $('#nowStatus').innerHTML = `<i style="background:${COL[cur.status]}"></i>${esc(l.s[cur.status])}`;
+    curPeriod = cur.prayer === 'fajr' ? 'dawn' : cur.prayer === 'asr' ? (cur.status === 'makruh' || cur.status === 'haram' ? 'dusk' : 'asr') : cur.prayer === 'maghrib' ? 'maghrib' : cur.prayer === 'isha' ? 'night' : 'day';
+  }
+  if (cur && nx) {
+    const newP = nx.prayer !== cur.prayer;
+    const what = newP ? (nx.prayer ? `${l.p[nx.prayer]} ${l.enters}` : l.s.none) : l.s[nx.status];
+    $('#nowNext').textContent = `${l.next}: ${what} ${l.at} ${fT(nx.from, newP ? 'up' : 'down')} · ${l.in} ${dur(nx.from - now)}`;
+  }
+  const fb = d.forbidden.find(f => f.from !== null && f.to !== null && f.from <= now && now < f.to);
+  const w = $('#nowForbid'); w.hidden = !fb; if (fb) w.textContent = `${l.forbidNow} ${fT(fb.to, 'up')}`;
+  const strip = [['fajr', d.sadiq, 'up'], ['shuruq', d.shuruq, 'down'], ['dhuhr', d.zawal, 'up'], ['asr', d.asr, 'up'], ['maghrib', d.maghrib, 'up'], ['isha', d.isha, 'up']];
+  $('#strip').innerHTML = strip.map(([k, t, m]) => `<li class="${cur && cur.prayer === k ? 'on' : ''}">${esc(l.p[k])}<b>${fT(t, m)}</b></li>`).join('');
+  return d;
+}
+
+// ---------- day carousel ----------
+function prayerCard(k, p, d) {
+  const l = L(), segs = segsOf(p, k), total = p.end !== null && p.start !== null ? p.end - p.start : 0;
+  const bar = segs.map(s => `<i style="width:${((s.to - s.from) / total * 100).toFixed(2)}%;background:${COL[s.status]}"></i>`).join('');
+  const rows = segs.map(s => `<dt style="background:${COL[s.status]}"></dt><dd>${esc(l.r[s.status])}${k === 'dhuhr' && s.status === 'ikhtiyar' ? ` <span class="mut">(${esc(l.whole)})</span>` : ''}</dd><dd class="t">${fT(s.from, s.status === 'fadila' ? 'up' : 'down')}–${fT(s.to, 'down')}</dd>`).join('');
+  const note = p.taqdir ? `<p class="small">${esc(d.taqdirFailed && k === 'isha' ? l.taqdirFail : l.taqdir)}</p>` : '';
+  const nm = k === 'isha' ? ` <span style="font-weight:400">(${esc(l.nextMorning)})</span>` : '';
+  return `<article class="card pc"><div class="hd"><h3>${esc(l.p[k])}</h3>${st.lang !== 'ar' ? `<span class="arn ar" lang="ar">${AR[k]}</span>` : ''}</div>
+  <p class="span">${fT(p.start, 'up')} – ${fT(p.end, 'down')}${nm}</p><div class="bar">${bar}</div><dl class="rows">${rows}</dl>${note}</article>`;
+}
+let slideIdx = 1, scrollT = null;
+const ORDERX = ['isha', ...PR, 'fajr'];
+const car = $('#car');
+function renderDay(keep) {
+  const l = L(), d = C.day(view, loc(), st.cfg), dt = noon(view);
+  $('#dayTitle').textContent = new Intl.DateTimeFormat(locale(), {weekday:'long', day:'numeric', month:'long'}).format(dt);
+  let hj = ''; try { hj = new Intl.DateTimeFormat({da:'da-DK-u-ca-islamic-umalqura', en:'en-GB-u-ca-islamic-umalqura', ar:'ar-u-ca-islamic-umalqura-nu-arab'}[st.lang], {day:'numeric', month:'long', year:'numeric'}).format(dt) + ' · Umm al-Qura'; } catch (e) {}
+  $('#hijri').textContent = hj;
+  const tq = $('#taqdir'); tq.hidden = !(d.fajrTaqdir || d.ishaTaqdir); tq.textContent = d.taqdirFailed ? l.taqdirFail : l.taqdir;
+  car.innerHTML = ORDERX.map((k, i) => `<div class="slide" dir="${st.lang === 'ar' ? 'rtl' : 'ltr'}" role="group" aria-label="${esc(l.p[k])}" ${i === 0 || i === 6 ? 'aria-hidden="true"' : ''}>${prayerCard(k, d.prayers[k], d)}</div>`).join('');
+  car.setAttribute('aria-roledescription', l.car);
+  $('#dots').innerHTML = PR.map((k, i) => `<button type="button" data-go="${i + 1}" aria-label="${esc(l.p[k])}"><i></i></button>`).join('');
+  if (!keep) slideIdx = PR.indexOf(curPrayer) + 1;
+  requestAnimationFrame(() => go(slideIdx, false));
+}
+function go(i, smooth) {
+  slideIdx = i;
+  car.scrollTo({left:i * car.clientWidth, behavior:smooth ? 'smooth' : 'auto'});
+  markDots();
+}
+function markDots() {
+  const real = slideIdx === 0 ? 5 : slideIdx === 6 ? 1 : slideIdx;
+  $$('#dots button').forEach(b => b.setAttribute('aria-current', String(+b.dataset.go === real)));
+}
+car.addEventListener('scroll', () => {
+  clearTimeout(scrollT);
+  scrollT = setTimeout(() => {
+    const w = car.clientWidth || 1, i = Math.round(car.scrollLeft / w);
+    slideIdx = i;
+    if (i === 0) go(5, false); else if (i === 6) go(1, false); else markDots();
+  }, 90);
+});
+car.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); go(slideIdx + 1, true); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(slideIdx - 1, true); } });
+$('#cprev').addEventListener('click', () => go(slideIdx - 1, true));
+$('#cnext').addEventListener('click', () => go(slideIdx + 1, true));
+$('#dots').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.go, true); });
+new ResizeObserver(() => go(slideIdx, false)).observe(car);
+$('#prev').addEventListener('click', () => { view = C.shift(view, -1); renderDay(true); });
+$('#next').addEventListener('click', () => { view = C.shift(view, 1); renderDay(true); });
+$('#today').addEventListener('click', () => { view = todayD(); renderDay(false); });
+
+// ---------- overview (week / month) ----------
+const isoWeek = d => { const t = new Date(Date.UTC(d.y, d.m - 1, d.d)); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y0) / 86400000 + 1) / 7); };
+function renderOverview() {
+  const l = L(), td = todayD();
+  $('#ovWeek').setAttribute('aria-pressed', String(st.ov === 'week')); $('#ovMonth').setAttribute('aria-pressed', String(st.ov === 'month'));
+  let days = [];
+  if (st.ov === 'week') {
+    const wd = (noon(ovDate).getDay() + 6) % 7, mon = C.shift(ovDate, -wd);
+    days = Array.from({length:7}, (_, i) => C.shift(mon, i));
+    const f = new Intl.DateTimeFormat(locale(), {day:'numeric', month:'short'});
+    $('#ovTitle').textContent = `${dig(l.weekN(isoWeek(mon)))} · ${f.format(noon(days[0]))} – ${f.format(noon(days[6]))}`;
+  } else {
+    const n = new Date(ovDate.y, ovDate.m, 0).getDate();
+    days = Array.from({length:n}, (_, i) => ({y:ovDate.y, m:ovDate.m, d:i + 1}));
+    $('#ovTitle').textContent = new Intl.DateTimeFormat(locale(), {month:'long', year:'numeric'}).format(new Date(ovDate.y, ovDate.m - 1, 15));
+  }
+  const wf = new Intl.DateTimeFormat(locale(), {weekday:'short'});
+  const sh = {...l.p, shuruq: st.lang === 'ar' ? AR.shuruq : 'Shuruq'};
+  const head = `<thead><tr><th>${esc(l.colDate)}</th>${['fajr', 'shuruq', 'dhuhr', 'asr', 'maghrib', 'isha'].map(k => `<th>${esc(sh[k])}</th>`).join('')}</tr></thead>`;
+  const body = days.map(dd => { const d = C.day(dd, loc(), st.cfg), dt = noon(dd);
+    return `<tr class="${same(dd, td) ? 'on' : ''}"><td>${esc(wf.format(dt))} ${dig(dd.d)}</td><td>${fT(d.sadiq, 'up')}${d.fajrTaqdir ? '*' : ''}</td><td>${fT(d.shuruq, 'down')}</td><td>${fT(d.zawal, 'up')}</td><td>${fT(d.asr, 'up')}</td><td>${fT(d.maghrib, 'up')}</td><td>${fT(d.isha, 'up')}${d.ishaTaqdir ? '*' : ''}</td></tr>`; }).join('');
+  $('#ovTable').innerHTML = head + '<tbody>' + body + '</tbody>';
+}
+$('#ovWeek').addEventListener('click', () => { st.ov = 'week'; save(); renderOverview(); });
+$('#ovMonth').addEventListener('click', () => { st.ov = 'month'; save(); renderOverview(); });
+const ovStep = n => { if (st.ov === 'week') ovDate = C.shift(ovDate, 7 * n); else { const m = ovDate.m + n; ovDate = {y:ovDate.y + Math.floor((m - 1) / 12), m:((m - 1) % 12 + 12) % 12 + 1, d:1}; } renderOverview(); };
+$('#ovPrev').addEventListener('click', () => ovStep(-1));
+$('#ovNext').addEventListener('click', () => ovStep(1));
+
+// ---------- qibla compass ----------
+let heading = null, dialAngle = 0, lastSensor = 0, compassOn = false, waitT = null;
+function buildDial() {
+  const l = L(), q = C.qibla(st.lat, st.lon), b = q.bearing, cx = 150, cy = 150, rr = 128;
+  const pt = (a, r) => [cx + r * Math.sin(a * RAD), cy - r * Math.cos(a * RAD)];
+  const ticks = Array.from({length:72}, (_, i) => { const a = i * 5, [x1, y1] = pt(a, rr), [x2, y2] = pt(a, rr - (i % 6 ? 6 : 13)); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--mut)" stroke-width="${i % 6 ? 1 : 2}"/>`; }).join('');
+  const lab = [0, 90, 180, 270].map((a, i) => { const [x, y] = pt(a, rr - 30); return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="700" fill="${a === 0 ? 'var(--har)' : 'var(--ink)'}">${esc(l.dirs[i * 2])}</text>`; }).join('');
+  const [kx, ky] = pt(b, rr - 58);
+  $('#dial').innerHTML = `<circle class="ring" cx="${cx}" cy="${cy}" r="${rr + 10}" fill="var(--sunk)" stroke="var(--line)" stroke-width="2"/>${ticks}${lab}
+    <line x1="${cx}" y1="${cy}" x2="${kx}" y2="${ky}" stroke="var(--g2)" stroke-width="6" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="8" fill="var(--g2)"/>
+    <g transform="translate(${kx} ${ky}) rotate(${b})"><rect x="-15" y="-17" width="30" height="30" rx="3" fill="#151515"/><rect x="-15" y="-10" width="30" height="5" fill="#c9a227"/></g>`;
+  $('#qBig').innerHTML = `${dig(Math.floor(b))}°<small>${esc(l.dirs[Math.round(b / 45) % 8])}</small>`;
+  $('#qExact').textContent = l.qExact(nf(b, 2), dig(Math.round(q.km)));
+  $('#qBtn').textContent = compassOn ? l.qStop : l.qStart;
+  updateCompass();
+}
+function updateCompass() {
+  const l = L(), b = C.qibla(st.lat, st.lon).bearing, stat = $('#qStat');
+  if (heading === null) { $('#dial').style.transform = ''; $('#compassBox').classList.remove('on'); if (!compassOn) stat.textContent = ''; return; }
+  const target = -heading, diffA = ((target - dialAngle + 540) % 360) - 180;
+  dialAngle += diffA; $('#dial').style.transform = `rotate(${dialAngle}deg)`;
+  const delta = ((b - heading + 540) % 360) - 180, ok = Math.abs(delta) <= 3;
+  $('#compassBox').classList.toggle('on', ok); stat.classList.toggle('ok', ok);
+  stat.textContent = ok ? l.qOk : delta > 0 ? l.qR(dig(Math.round(delta))) : l.qL(dig(Math.round(-delta)));
+  if (ok && navigator.vibrate) try { navigator.vibrate(30); } catch (e) {}
+}
+function onOrient(e) {
+  let h = null;
+  if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) h = e.webkitCompassHeading;
+  else if (e.absolute && typeof e.alpha === 'number') h = 360 - e.alpha;
+  if (h === null) return;
+  const so = (screen.orientation && screen.orientation.angle) || 0;
+  heading = (h + so + st.cfg.decl + 720) % 360; lastSensor = Date.now();
+  updateCompass();
+}
+function startCompass() {
+  const l = L(), stat = $('#qStat');
+  const listen = () => {
+    compassOn = true; $('#qBtn').textContent = l.qStop; stat.classList.remove('ok'); stat.textContent = l.qWait;
+    try { window.addEventListener('deviceorientationabsolute', onOrient); window.addEventListener('deviceorientation', onOrient); } catch (e) {}
+    clearTimeout(waitT); waitT = setTimeout(() => { if (!lastSensor) { stat.textContent = L().qNo; } }, 3000);
+  };
+  try {
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function')
+      DeviceOrientationEvent.requestPermission().then(p => { if (p === 'granted') listen(); else stat.textContent = l.qDenied; }).catch(() => { stat.textContent = l.qNo; });
+    else if (typeof DeviceOrientationEvent === 'undefined') stat.textContent = l.qNo;
+    else listen();
+  } catch (e) { stat.textContent = l.qNo; }
+}
+function stopCompass() {
+  compassOn = false; heading = null; lastSensor = 0;
+  window.removeEventListener('deviceorientationabsolute', onOrient); window.removeEventListener('deviceorientation', onOrient);
+  $('#qBtn').textContent = L().qStart; updateCompass(); $('#qStat').textContent = '';
+}
+$('#qBtn').addEventListener('click', () => compassOn ? stopCompass() : startCompass());
+
+// ---------- sun page ----------
+const SKY = {night:['#30343a','#17191c'],dawn:['#34363b','#e2b15a'],day:['#f6e0a4','#fff8e6'],asr:['#f2c75c','#fbe7b5'],dusk:['#e59a4c','#5e4436'],maghrib:['#6e4636','#e0904a']};
+const SKYL = {night:['#e6d9bd','#f5eddc'],dawn:['#ead6b6','#f9eedb'],day:['#f6e0a4','#fff8e6'],asr:['#f2c75c','#fbe7b5'],dusk:['#f0b77a','#f8e2c4'],maghrib:['#e9a77a','#f6dcc6']};
+const isLight = () => { if (st.mode !== 'auto') return st.mode === 'light'; const t = document.documentElement.dataset.theme; if (t === 'light' || t === 'dark') return t === 'light'; try { return !matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { return false; } };
+const LIGHTSKY = {day:1, asr:1};
+let skyDay = null;
+function drawSky(d) {
+  if (d) skyDay = d; d = skyDay; const svg = $('#sky'); if (!d || !svg.clientWidth) return;
+  const W = svg.clientWidth, Hh = Math.round(Math.min(400, Math.max(240, W * 0.72)));
+  svg.style.height = Hh + 'px'; svg.setAttribute('viewBox', `0 0 ${W} ${Hh}`); svg.setAttribute('aria-label', L().sky);
+  const t = todayD(), mid = new Date(t.y, t.m - 1, t.d).getTime(), span = new Date(t.y, t.m - 1, t.d + 1).getTime() - mid;
+  const pts = []; for (let i = 0; i <= 144; i++) { const ms = mid + span * i / 144; pts.push([ms, C.appAlt(ms, st.lat, st.lon)]); }
+  const mx = Math.max(...pts.map(p => p[1])), mn = Math.min(...pts.map(p => p[1]));
+  const top = mx + Math.max(14, mx * 0.35), bot = Math.min(-22, mn - 4), y0 = Hh * 0.13, y1 = Hh - 74;
+  const X = ms => (ms - mid) / span * W, Y = a => y0 + (top - a) / (top - bot) * (y1 - y0);
+  const r = W * 0.72, sp = Hh * 0.42, arch = `M0 ${Hh} V${sp} A${r} ${r} 0 0 1 ${W / 2} 2 A${r} ${r} 0 0 1 ${W} ${sp} V${Hh} Z`;
+  const lt = isLight(), [c1, c2] = (lt ? SKYL : SKY)[curPeriod], hy = Y(0);
+  const K = lt ? {ground:'#efe5cf', line:'#b8860b', curveA:'#8a6516', curveB:'#a06a16', dot:'#8a6516', tick:'#8a6516', text:'#5b4a2a', now:'#8a6516', ring:'#a06a16'} : {ground:'#25282d', line:'#f8dc86', curveA:LIGHTSKY[curPeriod] ? '#6b5320' : '#f8dc86', curveB:'#f8dc86', dot:'#fff', tick:'#fff', text:'#f4efe3', now:'#fff', ring:'#fff'};
+  const path = 'M' + pts.map(p => X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' L');
+  const marks = [['fajr', d.sadiq], ['shuruq', d.shuruq], ['dhuhr', d.zawal], ['asr', d.asr], ['maghrib', d.maghrib], ['isha', d.isha]].filter(m => m[1] !== null && m[1] >= mid && m[1] <= mid + span);
+  const mk = marks.map(([k, ms], i) => {
+    const x = X(ms), y = Y(C.appAlt(ms, st.lat, st.lon)), lx = Math.min(W - 30, Math.max(30, x)), ly = Hh - 50 + (i % 3) * 18;
+    return `<line x1="${x}" x2="${x}" y1="${y}" y2="${Hh - 66}" stroke="${K.tick}" stroke-opacity=".25"/><circle cx="${x}" cy="${y}" r="4.5" fill="${K.dot}"/><text x="${lx}" y="${ly}" fill="${K.text}" font-size="12" text-anchor="middle">${esc(L().p[k])}</text>`;
+  }).join('');
+  const now = Date.now(), na = C.appAlt(now, st.lat, st.lon), nxp = X(now);
+  svg.innerHTML = `<defs><clipPath id="ac"><path d="${arch}"/></clipPath><clipPath id="ab"><rect width="${W}" height="${hy}"/></clipPath><clipPath id="bl"><rect y="${hy}" width="${W}" height="${Hh}"/></clipPath><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
+  <g clip-path="url(#ac)"><rect width="${W}" height="${Hh}" fill="url(#sg)"/><rect y="${hy}" width="${W}" height="${Hh - hy}" fill="${K.ground}"/>
+  <line x1="0" x2="${W}" y1="${hy}" y2="${hy}" stroke="${K.line}" stroke-opacity=".7" stroke-width="1.5"/>
+  <line x1="0" x2="${W}" y1="${Y(-st.cfg.fajr)}" y2="${Y(-st.cfg.fajr)}" stroke="${K.line}" stroke-opacity=".35" stroke-dasharray="4 6"/>
+  <path d="${path}" fill="none" stroke="${K.curveA}" stroke-width="2.4" clip-path="url(#ab)"/><path d="${path}" fill="none" stroke="${K.curveB}" stroke-width="2.4" clip-path="url(#bl)"/>${mk}
+  <line x1="${nxp}" x2="${nxp}" y1="0" y2="${Hh}" stroke="${K.now}" stroke-opacity=".3"/>
+  <circle cx="${nxp}" cy="${Y(na)}" r="11" fill="#f2c75c" stroke="${K.ring}" stroke-width="2.5"/></g>
+  <path d="${arch}" fill="none" stroke="var(--g2)" stroke-width="4"/>`;
+}
+new ResizeObserver(() => drawSky()).observe($('#sky'));
+const themeObs = new MutationObserver(() => drawSky()); themeObs.observe(document.documentElement, {attributes:true, attributeFilter:['data-theme', 'data-mode']});
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => drawSky()); } catch (e) {}
+function renderSun(d) {
+  const l = L(), now = Date.now(), na = C.appAlt(now, st.lat, st.lon);
+  const gs = 1 / Math.tan(st.cfg.gul * RAD), nowS = na > 0.5 ? 1 / Math.tan(na * RAD) : null;
+  const sh = [[l.shIstiwa, d.s0], [l.shAsr, d.asrShadow], [l.shIkh, d.ikhShadow], [l.shGul, gs]].concat(nowS !== null ? [[l.shNow, nowS]] : []);
+  const mxs = Math.max(...sh.map(x => Math.min(x[1], 40)));
+  $('#solShadow').innerHTML = `<h3>${esc(l.shTitle)}</h3><p class="small" style="margin:-4px 0 12px">${esc(na > 0.5 ? `${l.sunNow}: ${nf(na, 1)}°` : `${l.sunBelow} (${nf(na, 1)}°)`)}</p>
+    <div class="sh">${sh.map(([n, v], i) => `<span>${esc(n)}</span><i style="width:${(Math.min(v, 40) / mxs * 100).toFixed(1)}%;${i === 4 ? 'background:var(--mak)' : ''}"></i><b>${nf(v, 2)} m</b>`).join('')}</div>`;
+  const fr = d.forbidden.map(f => `<dt style="background:${COL.haram}"></dt><dd>${esc(l[f.key])}</dd><dd class="t">${f.friday ? esc(l.fFri) : fT(f.from, 'down') + '–' + fT(f.to, 'up')}</dd>`).join('');
+  $('#solForbid').innerHTML = `<h3>${esc(l.forbidTitle)}</h3><dl class="rows">${fr}</dl>`;
+  drawSky(d);
+}
+
+// ---------- adhan ----------
+const au = new Audio(); au.preload = 'none';
+const SRC = {adhan:'adhan.mp3', fajr:'adhan-fajr.mp3'};
+let hasFile = true, actx = null, chimeNodes = [], played = {};
+const setSrc = f => { if (!au.src.endsWith(f)) au.src = f; };
+function unlock(prime) {
+  try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {}
+  if (prime && hasFile && au.paused) { setSrc(SRC.adhan); au.muted = true; au.play().then(() => { au.pause(); au.muted = false; au.currentTime = 0; }).catch(() => { au.muted = false; }); }
+}
+function chime() {
+  if (!actx) return false;
+  const t0 = actx.currentTime + 0.05;
+  [[659.3, 0], [784, 0.9], [987.8, 1.8], [784, 3.2], [987.8, 4.1], [1318.5, 5]].forEach(([f, d]) => {
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0 + d);
+    g.gain.exponentialRampToValueAtTime(0.3, t0 + d + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 2.2);
+    o.connect(g).connect(actx.destination); o.start(t0 + d); o.stop(t0 + d + 2.3); chimeNodes.push(o);
+  });
+  return true;
+}
+function stopSound() { au.pause(); chimeNodes.forEach(o => { try { o.stop(); } catch (e) {} }); chimeNodes = []; }
+function stopAdhan() { stopSound(); $('#alarm').hidden = true; }
+function playAdhan(k) {
+  stopSound();
+  if (hasFile) { setSrc(k === 'fajr' ? SRC.fajr : SRC.adhan); au.currentTime = 0; return au.play().then(() => true).catch(() => { if (au.error) { hasFile = false; return chime(); } return false; }); }
+  return Promise.resolve(chime());
+}
+function fire(k) {
+  const l = L(), msg = `${l.aNow} ${l.p[k]}`;
+  $('#alarmText').textContent = msg; $('#alarm').hidden = false;
+  playAdhan(k).then(ok => { if (!ok) $('#alarmText').textContent = `${msg} · ${l.aFail}`; });
+  try { if ('Notification' in window && Notification.permission === 'granted') { const opt = {body:'Mawqūtā', icon:'icon-192.png', tag:'adhan-' + k}; if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r => r ? r.showNotification(msg, opt) : new Notification(msg, opt)).catch(() => {}); else new Notification(msg, opt); } } catch (e) {}
+}
+function checkAdhan() {
+  if (!st.adhan.on) return;
+  const t = todayD(), d = C.day(t, loc(), st.cfg), now = Date.now();
+  for (const k of PR) {
+    let s = d.prayers[k].start; if (s === null || !st.adhan.prayers[k]) continue;
+    if (st.cfg.round) s = Math.ceil(s / MIN) * MIN;
+    const key = `${t.y}-${t.m}-${t.d}-${k}`;
+    if (now >= s && now - s < 120000 && !played[key]) { played[key] = true; fire(k); }
+  }
+}
+function renderAdhan() {
+  const l = L(), a = st.adhan;
+  $('#aOn').checked = a.on;
+  $('#aMore').innerHTML = a.on ? `<p class="small" style="margin:6px 0 2px">${esc(l.aWhich)}</p><div class="toggles">${PR.map(k => `<label><input type="checkbox" data-p="${k}" ${a.prayers[k] ? 'checked' : ''}>${esc(l.p[k])}</label>`).join('')}</div>
+    <label class="sw" for="aWake" style="margin-top:6px;font-size:14px"><span>${esc(l.aWake)}</span><input type="checkbox" id="aWake" role="switch" ${st.wake ? 'checked' : ''}></label>
+    <p class="seg" style="margin:10px 0 0"><button type="button" id="aTest">${esc(l.aTest)}</button><button type="button" id="aTestF">${esc(l.aTestF)}</button><button type="button" id="aStopB">${esc(l.aStop)}</button></p>` : '';
+}
+$('#aOn').addEventListener('change', e => {
+  unlock(true); st.adhan.on = e.target.checked; save(); renderAdhan(); applyWake();
+  try { if (st.adhan.on && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {}); } catch (err) {}
+});
+$('#aMore').addEventListener('change', e => { const t = e.target; if (t.dataset.p) { st.adhan.prayers[t.dataset.p] = t.checked; save(); } if (t.id === 'aWake') { st.wake = t.checked; save(); applyWake(); } });
+let wl = null;
+async function applyWake() {
+  try {
+    if (st.wake && st.adhan.on && document.visibilityState === 'visible' && 'wakeLock' in navigator) { if (!wl) { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; }); } }
+    else if (wl) { await wl.release(); wl = null; }
+  } catch (e) { wl = null; }
+}
+document.addEventListener('visibilitychange', applyWake);
+$('#aMore').addEventListener('click', e => {
+  const id = e.target.id;
+  if (id === 'aTest' || id === 'aTestF') { unlock(false); playAdhan(id === 'aTestF' ? 'fajr' : 'dhuhr').then(ok => { if (!ok) { $('#alarmText').textContent = L().aFail; $('#alarm').hidden = false; } }); }
+  if (id === 'aStopB') stopAdhan();
+});
+$('#alarmStop').addEventListener('click', stopAdhan);
+setInterval(checkAdhan, 5000);
+
+// ---------- settings ----------
+function buildForm() {
+  const l = L();
+  $('#form').innerHTML = FIELDS.map(([g, fs]) => `<fieldset><legend>${esc(l.f[g])}</legend><div class="grid">${fs.map(([k, step]) => {
+    const v = k === 'lat' ? st.lat : k === 'lon' ? st.lon : st.cfg[k];
+    if (step === 'chk') return `<label class="chk"><input type="checkbox" id="s-${k}" ${v ? 'checked' : ''}>${esc(l.f[k])}</label>`;
+    if (step === 'md') return `<label for="s-${k}">${esc(l.f[k])}<input id="s-${k}" inputmode="numeric" pattern="\\d{2}-\\d{2}" value="${esc(v)}"></label>`;
+    return `<label for="s-${k}">${esc(l.f[k])}<input type="number" id="s-${k}" step="${step}" value="${esc(v)}"></label>`;
+  }).join('')}</div></fieldset>`).join('');
+}
+$('#form').addEventListener('input', e => {
+  const el = e.target, k = el.id.slice(2);
+  if (el.type === 'checkbox') st.cfg[k] = el.checked;
+  else if (k === 'winFrom' || k === 'winTo') { const ok = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(el.value); el.setAttribute('aria-invalid', String(!ok)); if (!ok) return; st.cfg[k] = el.value; }
+  else { const v = parseFloat(el.value), ok = isFinite(v) && (k !== 'lat' && k !== 'refLat' || Math.abs(v) < 90); el.setAttribute('aria-invalid', String(!ok)); if (!ok) return;
+    if (k === 'lat' || k === 'lon') { st[k] = v; st.city = 'custom'; $('#city').value = 'custom'; } else st.cfg[k] = v; }
+  save(); refresh(true);
+});
+$('#form').addEventListener('submit', e => e.preventDefault());
+$('#reset').addEventListener('click', () => { st.cfg = {...DEF}; save(); renderAll(); });
+['da', 'en', 'ar'].forEach(x => $('#l-' + x).addEventListener('click', () => { st.lang = x; save(); renderAll(); }));
+$('#modes').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.mode = b.dataset.m; save(); renderStatic(); drawSky(); });
+let prevCity = st.city;
+$('#city').addEventListener('change', e => {
+  const v = e.target.value;
+  if (v === 'gps') {
+    const back = () => { $('#city').value = prevCity; };
+    const msg = $('#gpsMsg'); msg.textContent = L().gpsWait;
+    try {
+      navigator.geolocation.getCurrentPosition(p => {
+        st.city = 'gps'; prevCity = 'gps'; st.lat = +p.coords.latitude.toFixed(4); st.lon = +p.coords.longitude.toFixed(4); msg.textContent = ''; save(); renderAll();
+      }, () => { msg.textContent = L().gpsFail; back(); }, {enableHighAccuracy:false, timeout:15000, maximumAge:600000});
+    } catch (err) { msg.textContent = L().gpsFail; back(); }
+    return;
+  }
+  st.city = v; prevCity = v; if (CITIES[v]) [st.lat, st.lon] = CITIES[v]; save(); renderAll();
+});
+
+// ---------- static texts, views ----------
+function renderStatic() {
+  const l = L(), h = document.documentElement;
+  if (st.mode === 'auto') delete h.dataset.mode; else h.dataset.mode = st.mode;
+  h.lang = st.lang; h.dir = st.lang === 'ar' ? 'rtl' : 'ltr';
+  $$('[data-i]').forEach(e => { const v = l[e.dataset.i]; if (typeof v === 'string') e.textContent = v; });
+  ['da', 'en', 'ar'].forEach(x => $('#l-' + x).setAttribute('aria-pressed', String(st.lang === x)));
+  $$('#modes button').forEach(b => { b.textContent = l.modes[b.dataset.m]; b.setAttribute('aria-pressed', String(st.mode === b.dataset.m)); });
+  const cs = $('#city'); [...cs.options].forEach(o => o.textContent = l.cities[o.value]); cs.value = st.city;
+  $('#cityName').textContent = l.cities[st.city] || l.cities.custom;
+  [['#prev', 'prev'], ['#next', 'nextD'], ['#cprev', 'prevP'], ['#cnext', 'nextP'], ['#ovPrev', 'prevO'], ['#ovNext', 'nextO']].forEach(([s, k]) => $(s).setAttribute('aria-label', l[k]));
+  buildForm();
+}
+function showView(force) {
+  const h = force || location.hash.slice(1), v = VIEWS.includes(h) ? h : 'bedetider';
+  VIEWS.forEach(x => { $('#v-' + x).hidden = x !== v; });
+  $$('.tabs a').forEach(a => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (v !== 'qibla' && compassOn) stopCompass();
+  if (v === 'bedetider') requestAnimationFrame(() => go(slideIdx, false));
+  if (v === 'sol') requestAnimationFrame(() => drawSky());
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', () => showView());
+$$('.tabs a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const v = a.dataset.v; if (location.hash.slice(1) !== v) { try { history.replaceState(null, '', '#' + v); } catch (err) { location.hash = v; } } showView(v); }));
+function renderAbout() {
+  const l = L(), b = C.qibla(st.lat, st.lon).bearing, t = todayD(), sa = C.sunAt(t, loc(), b), ss = C.sunAt(t, loc(), (b + 180) % 360);
+  const sun = [sa !== null ? tpl(l.qSun, fT(sa, 'near')) : '', ss !== null ? tpl(l.qShadow, fT(ss, 'near')) : ''].filter(Boolean);
+  const sec = (title, ps) => `<h4>${esc(title)}</h4>` + ps.map(p => `<p>${esc(p)}</p>`).join('');
+  $('#aboutBody').innerHTML = l.about.map(p => `<p>${esc(p)}</p>`).join('')
+    + sec(l.hOv, [l.monthNote]) + sec(l.hForbid, [l.fNote]) + sec(l.hQibla, [l.qMethod, sun.length ? sun.join(' ') : l.qNoSun]) + sec(l.aTitle, [l.aNote]);
+}
+function refresh(keep) { const d = renderNow(); renderDay(keep); renderOverview(); buildDial(); renderSun(d); renderAbout(); }
+function renderAll() { renderStatic(); refresh(true); renderAdhan(); }
+setInterval(() => {
+  const t = JSON.stringify(todayD());
+  if (t !== lastToday) { lastToday = t; view = todayD(); ovDate = todayD(); renderDay(false); renderOverview(); buildDial(); }
+  const d = renderNow(); renderSun(d);
+}, 30000);
+renderStatic(); refresh(false); renderAdhan(); showView(); applyWake();
+try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !/claude\.ai|claudeusercontent|anthropic/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+}
+
+</script>
+</body>
+</html>

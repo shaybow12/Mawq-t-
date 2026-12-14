@@ -1,0 +1,17 @@
+{
+  "name": "Mawqūtā – bedetider",
+  "short_name": "Mawqūtā",
+  "description": "Bedetider efter shafi'i-fiqh med qibla-kompas og adhan.",
+  "lang": "da",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1e2125",
+  "theme_color": "#1e2125",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
