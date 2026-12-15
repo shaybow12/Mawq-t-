@@ -237,6 +237,35 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
   #printArea .pf{margin-top:4mm;font-size:8pt;color:#666}
 }
 </style>
+
+<style>
+.ms-out p{margin:8px 0 0}
+.ms-out .ms-big{font-size:18px;font-weight:600;color:var(--gold);margin-top:12px}
+.ms-warn{color:var(--mak);font-weight:600}
+.ms-st{display:flex;gap:8px;align-items:center;font-weight:600}
+.ms-st i{width:10px;height:10px;border-radius:50%;flex:none}
+#solMeas .grid input{min-height:44px;border-radius:12px;border:1px solid var(--gl);background:var(--bg);padding:0 12px;font-variant-numeric:tabular-nums}
+.gt td{white-space:normal}
+.gt td.tn{white-space:nowrap;text-align:end;font-variant-numeric:tabular-nums}
+.gt th:not(:first-child){text-align:end}
+.gt tr.gt-noon td{color:var(--gold);font-weight:600}
+.nbg{width:100%;height:auto;display:block;margin:2px 0 6px;font:10px Poppins,sans-serif;overflow:visible}
+.nbg .nbt text{fill:var(--mut)}
+.nbg text,.yr text{direction:ltr;unicode-bidi:plaintext}
+#solNight p{margin:6px 0 0;font-size:14px}
+#solNight p:first-of-type{font-weight:600}
+.yr{width:100%;height:auto;display:block;font:9px Poppins,sans-serif;touch-action:none;cursor:crosshair}
+.yr .yax text{fill:var(--mut)}
+.yr .yg{stroke:var(--line);stroke-width:.6}
+.yr .yband{fill:color-mix(in srgb,var(--g2) 13%,transparent)}
+.yr .yblab{fill:var(--gold);font-weight:600}
+.yr .ytoday{stroke:var(--gold);stroke-width:1;stroke-dasharray:2 2}
+.yr .ycur{stroke:var(--ink);stroke-width:1.2}
+.ylg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mut);margin-top:6px}
+.ylg span{display:inline-flex;align-items:center;gap:5px}
+.ylg i{width:12px;height:3px;border-radius:2px}
+.yread{font-size:14px;font-weight:600;margin:8px 0 0;font-variant-numeric:tabular-nums}
+</style>
 <main>
 <section class="view wrap" id="v-bedetider">
   <div class="now" aria-live="polite">
@@ -319,8 +348,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 </style>
 <section class="view wrap" id="v-sol" hidden>
   <div class="card" style="padding:12px 12px 0;overflow:hidden"><svg id="sky" role="img" aria-label="Solens bane i dag"></svg></div>
+  <div class="card" id="solNight"></div>
   <div class="card" id="solShadow"></div>
+  <div class="card" id="solMeas"></div>
+  <div class="card" id="solGrades"></div>
   <div class="card" id="solForbid"></div>
+  <div class="card" id="solYear"></div>
 </section>
 
 <style>
@@ -627,7 +660,20 @@ const COL = {fadila:'var(--fad)',ikhtiyar:'var(--ikh)',jawaz:'var(--jaw)',makruh
 const ORDER = ['fadila','ikhtiyar','jawaz','makruh','haram'];
 const VIEWS = ['bedetider','oversigt','qibla','sol','qadha','mere'];
 const T = {
- da:{sub:"Bedetider efter shafi'i-fiqh",t_bedetider:'Bedetider',t_oversigt:'Oversigt',t_qibla:'Qibla',t_sol:'Sol',t_mere:'Mere',lgDo:'Jeg har bedt',lgPick:'Jeg bad den – vælg tidspunkt',lgMiss:'Gik glip – læg til qadha',lgAt:t=>`Bedt kl. ${t}`,lgEdit:'Ret tid',lgChoose:'Vælg tid',lgUndo:'Fortryd',lgSave:'Gem',lgCancel:'Annullér',
+ da:{sub:"Bedetider efter shafi'i-fiqh",t_bedetider:'Bedetider',t_oversigt:'Oversigt',t_qibla:'Qibla',t_sol:'Sol',t_mere:'Mere',msT:'Mål selv',msH:'Genstandens højde',msS:'Skyggens længde',msUnit:'Brug samme enhed for begge, fx meter eller centimeter.',
+  msTip:'Mål på vandret underlag, hold genstanden helt lodret, og mål til skyggens skarpe kant.',
+  msAlt:a=>`Solens højde efter din måling: ${a}°`,msCalc:(a,d)=>`Appen beregner lige nu ${a}° (forskel ${d}°).`,msClock:(t,n)=>`Din skygge svarer til kl. ${t}. Nu er den ${n}.`,
+  msHigh:'Din måling giver en højere sol, end den når i dag. Tjek målingen.',msNight:'Solen er under horisonten nu, så der er ingen skygge at måle.',
+  msMorning:"Det er før istiwa', så skyggen bliver kortere frem til middag.",msLimits:(a,b)=>`For denne genstand går Asr ind ved skyggelængde ${a}, og ikhtiyar slutter ved ${b}.`,
+  msAsrNot:'Ifølge din måling er Asr ikke gået ind endnu.',msAsrYes:'Ifølge din måling er Asr gået ind.',msIkhOut:'Ifølge din måling er Asr gået ind, og ikhtiyar er slut.',
+  gtT:'Grad-tabel for i dag',gtLim:'Grænse',gtKl:'Kl.',gtAlt:'Højde',gtTaq:'Laußig-reglen',
+  gtN:{kadhibMorning:'Falsk daggry',sadiq:'Fajr går ind',isfar:'Isfar – ikhtiyar slutter',humra:'Humra – makruh',shuruq:'Solopgang',rumh:'Rumh – et spyds længde',forbidFrom:"Forbudt tid før istiwa'",transit:"Istiwa'",zawal:'Zawal – Dhuhr går ind',asr:'Asr går ind',ikh:'Ikhtiyar slutter (Asr)',gul:'Gulning',maghrib:'Solnedgang – Maghrib',isha:'Isha går ind'},
+  gtNote:'Over horisonten vises højden med lysbrydning, som i Alpenglow. Under horisonten vises den sande højde. Tiderne er ikke afrundet her.',
+  nbT:'Solen under horisonten',nbNow:a=>`Solen er nu ${a}° under horisonten.`,nbUp:a=>`Solen står nu ${a}° over horisonten.`,
+  nbLow:(t,a)=>`I nat når solen længst ned kl. ${t}: ${a}°.`,nbLowPast:(t,a)=>`I nat nåede solen længst ned kl. ${t}: ${a}°.`,
+  nbYes:d=>`Solen kommer under −${d}°, så Fajr og Isha kan regnes direkte efter graderne.`,nbNo:d=>`Solen når ikke ned til −${d}°. Derfor findes Fajr og Isha ved ${d}° ikke, og appen bruger Laußig-reglen.`,
+  nbWin:'Fra 5/5 til 8/8 bruger appen Laußig-reglen hver nat.',nbAxis:'Højde under horisonten',nbNowL:'Nu',
+  yrT:'Bønnetider gennem året',yrBand:'Lyse nætter',yrPure:d=>`Stiplet: Fajr og Isha ved ${d}° uden Laußig-reglen.`,yrTap:'Tryk på grafen for at se en bestemt dag.',yrCalc:'Regner året ud …',lgDo:'Jeg har bedt',lgPick:'Jeg bad den – vælg tidspunkt',lgMiss:'Gik glip – læg til qadha',lgAt:t=>`Bedt kl. ${t}`,lgEdit:'Ret tid',lgChoose:'Vælg tid',lgUndo:'Fortryd',lgSave:'Gem',lgCancel:'Annullér',
   lgBefore:'Tidspunktet er før bønnen gik ind.',lgFuture:'Tidspunktet ligger i fremtiden.',lgMissed:'Gik glip · lagt til qadha',lgLate:'Efter tiden',lgTime:'Tidspunkt',
   rwT:'Sunnah',rwB:n=>`${n} før`,rwA:n=>`${n} efter`,rwWitr:'Witr',rwNote:"Guld = mu'akkadah (stærkt anbefalet).",
   ovTimes:'Tider',ovFast:'Faste',ovLog:'Log',colHijri:'Hijri',colSuhur:'Suhur slutter',colIftar:'Iftar',
@@ -691,7 +737,20 @@ const T = {
    "Fajr og Isha regnes med solen 15° under horisonten. I de lyse nætter (5/5–8/8) bruges Laußig (51,55° N, 12,63° Ø): Isha ligger på samme andel af tiden mellem Maghrib og Fajr som i Laußig, og Fajr på samme andel af natten mellem solnedgang og solopgang som i Laußig.",
    "Fadila er de første 30 minutter af hver bøn. For Maghrib er tiden efter fadila tilladt med karaha. Isfar, humra, fajr kadhib og rumh er skøn. Alt kan rettes under Indstillinger.",
    "Haram begynder et antal minutter før næste bøn går ind: bønnens antal rak'at minus 1. Det giver 1 min for Fajr, 2 min for Maghrib og 3 min for Dhuhr, Asr og Isha. Indgangstider rundes op og øvrige tider ned til helt minut (ihtiyat)."]},
- en:{sub:"Shafi'i prayer times",t_bedetider:'Prayers',t_oversigt:'Overview',t_qibla:'Qibla',t_sol:'Sun',t_mere:'More',lgDo:'I have prayed',lgPick:'I prayed it – choose time',lgMiss:'Missed – add to qadha',lgAt:t=>`Prayed at ${t}`,lgEdit:'Change time',lgChoose:'Choose time',lgUndo:'Undo',lgSave:'Save',lgCancel:'Cancel',
+ en:{sub:"Shafi'i prayer times",t_bedetider:'Prayers',t_oversigt:'Overview',t_qibla:'Qibla',t_sol:'Sun',t_mere:'More',msT:'Measure yourself',msH:'Height of the object',msS:'Length of the shadow',msUnit:'Use the same unit for both, e.g. metres or centimetres.',
+  msTip:'Measure on level ground, hold the object perfectly upright and measure to the sharp edge of the shadow.',
+  msAlt:a=>`Sun altitude from your measurement: ${a}°`,msCalc:(a,d)=>`The app calculates ${a}° right now (difference ${d}°).`,msClock:(t,n)=>`Your shadow matches ${t}. It is now ${n}.`,
+  msHigh:'Your measurement gives a higher sun than it reaches today. Check the measurement.',msNight:'The sun is below the horizon now, so there is no shadow to measure.',
+  msMorning:"It is before istiwa', so the shadow gets shorter until midday.",msLimits:(a,b)=>`For this object Asr enters at shadow length ${a}, and ikhtiyar ends at ${b}.`,
+  msAsrNot:'By your measurement Asr has not entered yet.',msAsrYes:'By your measurement Asr has entered.',msIkhOut:'By your measurement Asr has entered and ikhtiyar has ended.',
+  gtT:"Today's altitude table",gtLim:'Limit',gtKl:'Time',gtAlt:'Altitude',gtTaq:'Laußig rule',
+  gtN:{kadhibMorning:'False dawn',sadiq:'Fajr enters',isfar:'Isfar – ikhtiyar ends',humra:'Humra – makruh',shuruq:'Sunrise',rumh:"Rumh – a spear's length",forbidFrom:"Forbidden time before istiwa'",transit:"Istiwa'",zawal:'Zawal – Dhuhr enters',asr:'Asr enters',ikh:'Ikhtiyar ends (Asr)',gul:'Yellowing',maghrib:'Sunset – Maghrib',isha:'Isha enters'},
+  gtNote:'Above the horizon the altitude includes refraction, as in Alpenglow. Below the horizon the true altitude is shown. Times are not rounded here.',
+  nbT:'The sun below the horizon',nbNow:a=>`The sun is now ${a}° below the horizon.`,nbUp:a=>`The sun is now ${a}° above the horizon.`,
+  nbLow:(t,a)=>`Tonight the sun is lowest at ${t}: ${a}°.`,nbLowPast:(t,a)=>`Last night the sun was lowest at ${t}: ${a}°.`,
+  nbYes:d=>`The sun goes below −${d}°, so Fajr and Isha can be calculated directly from the degrees.`,nbNo:d=>`The sun does not reach −${d}°. So Fajr and Isha at ${d}° do not exist, and the app uses the Laußig rule.`,
+  nbWin:'From 5/5 to 8/8 the app uses the Laußig rule every night.',nbAxis:'Altitude below the horizon',nbNowL:'Now',
+  yrT:'Prayer times through the year',yrBand:'Light nights',yrPure:d=>`Dashed: Fajr and Isha at ${d}° without the Laußig rule.`,yrTap:'Tap the chart to see a particular day.',yrCalc:'Calculating the year …',lgDo:'I have prayed',lgPick:'I prayed it – choose time',lgMiss:'Missed – add to qadha',lgAt:t=>`Prayed at ${t}`,lgEdit:'Change time',lgChoose:'Choose time',lgUndo:'Undo',lgSave:'Save',lgCancel:'Cancel',
   lgBefore:'That time is before the prayer entered.',lgFuture:'That time is in the future.',lgMissed:'Missed · added to qadha',lgLate:'After its time',lgTime:'Time',
   rwT:'Sunnah',rwB:n=>`${n} before`,rwA:n=>`${n} after`,rwWitr:'Witr',rwNote:"Gold = mu'akkadah (strongly recommended).",
   ovTimes:'Times',ovFast:'Fasting',ovLog:'Log',colHijri:'Hijri',colSuhur:'Suhur ends',colIftar:'Iftar',
@@ -755,7 +814,20 @@ const T = {
    "Fajr and Isha use the sun 15° below the horizon. In the light nights (5/5–8/8) Laußig (51.55° N, 12.63° E) is used: Isha falls at the same share of the time between Maghrib and Fajr as in Laußig, and Fajr at the same share of the night between sunset and sunrise as in Laußig.",
    "Fadila is the first 30 minutes of each prayer. For Maghrib the time after fadila is permitted with karaha. Isfar, humra, false dawn and rumh are estimates. Everything can be changed under Settings.",
    "Haram begins a number of minutes before the next prayer enters: the prayer's number of rak'at minus 1. That gives 1 min for Fajr, 2 min for Maghrib and 3 min for Dhuhr, Asr and Isha. Entry times are rounded up and other times down to the minute (ihtiyat)."]},
- ar:{sub:'مواقيت الصلاة على المذهب الشافعي',t_bedetider:'الصلاة',t_oversigt:'الجدول',t_qibla:'القبلة',t_sol:'الشمس',t_mere:'المزيد',lgDo:'صلّيت',lgPick:'صلّيتها – اختر الوقت',lgMiss:'فاتتني – أضفها إلى القضاء',lgAt:t=>`صُلّيت الساعة ${t}`,lgEdit:'تعديل الوقت',lgChoose:'اختر الوقت',lgUndo:'تراجع',lgSave:'حفظ',lgCancel:'إلغاء',
+ ar:{sub:'مواقيت الصلاة على المذهب الشافعي',t_bedetider:'الصلاة',t_oversigt:'الجدول',t_qibla:'القبلة',t_sol:'الشمس',t_mere:'المزيد',msT:'قِس بنفسك',msH:'طول الشاخص',msS:'طول الظل',msUnit:'استعمل الوحدة نفسها للاثنين، كالمتر أو السنتيمتر.',
+  msTip:'قِس على أرض مستوية، وأقم الشاخص قائماً تماماً، وقِس إلى طرف الظل الحاد.',
+  msAlt:a=>`ارتفاع الشمس بحسب قياسك: ${a}°`,msCalc:(a,d)=>`يحسب التطبيق الآن ${a}° (الفرق ${d}°).`,msClock:(t,n)=>`ظلك يوافق الساعة ${t}، والساعة الآن ${n}.`,
+  msHigh:'قياسك يعطي شمساً أعلى مما تبلغه اليوم. راجع القياس.',msNight:'الشمس الآن تحت الأفق، فلا ظل يُقاس.',
+  msMorning:'الوقت قبل الاستواء، فالظل يقصر حتى منتصف النهار.',msLimits:(a,b)=>`لهذا الشاخص يدخل العصر عند ظل طوله ${a}، وينتهي الاختيار عند ${b}.`,
+  msAsrNot:'بحسب قياسك لم يدخل العصر بعد.',msAsrYes:'بحسب قياسك دخل العصر.',msIkhOut:'بحسب قياسك دخل العصر وانتهى وقت الاختيار.',
+  gtT:'جدول الدرجات لليوم',gtLim:'الحد',gtKl:'الساعة',gtAlt:'الارتفاع',gtTaq:'طريقة لاوسيغ',
+  gtN:{kadhibMorning:'الفجر الكاذب',sadiq:'دخول الفجر',isfar:'الإسفار – نهاية الاختيار',humra:'الحمرة – الكراهة',shuruq:'الشروق',rumh:'قدر رمح',forbidFrom:'وقت النهي قبل الاستواء',transit:'الاستواء',zawal:'الزوال – دخول الظهر',asr:'دخول العصر',ikh:'نهاية اختيار العصر',gul:'الاصفرار',maghrib:'الغروب – المغرب',isha:'دخول العشاء'},
+  gtNote:'فوق الأفق يُعرض الارتفاع مع الانكسار كما في Alpenglow، وتحت الأفق يُعرض الارتفاع الحقيقي. والأوقات هنا غير مقرّبة.',
+  nbT:'الشمس تحت الأفق',nbNow:a=>`الشمس الآن تحت الأفق بـ ${a}°.`,nbUp:a=>`الشمس الآن فوق الأفق بـ ${a}°.`,
+  nbLow:(t,a)=>`أدنى نقطة للشمس الليلة الساعة ${t}: ${a}°.`,nbLowPast:(t,a)=>`أدنى نقطة للشمس الليلة الماضية الساعة ${t}: ${a}°.`,
+  nbYes:d=>`تنزل الشمس تحت −${d}°، فيُحسب الفجر والعشاء بالدرجات مباشرة.`,nbNo:d=>`لا تبلغ الشمس −${d}°، فلا يوجد فجر ولا عشاء بـ ${d}°، ويستعمل التطبيق طريقة لاوسيغ.`,
+  nbWin:'من ٥/٥ إلى ٨/٨ يستعمل التطبيق طريقة لاوسيغ كل ليلة.',nbAxis:'الارتفاع تحت الأفق',nbNowL:'الآن',
+  yrT:'أوقات الصلاة على مدار السنة',yrBand:'الليالي البيضاء',yrPure:d=>`المنقّط: الفجر والعشاء بـ ${d}° بدون طريقة لاوسيغ.`,yrTap:'اضغط على الرسم لترى يوماً معيناً.',yrCalc:'جارٍ حساب السنة …',lgDo:'صلّيت',lgPick:'صلّيتها – اختر الوقت',lgMiss:'فاتتني – أضفها إلى القضاء',lgAt:t=>`صُلّيت الساعة ${t}`,lgEdit:'تعديل الوقت',lgChoose:'اختر الوقت',lgUndo:'تراجع',lgSave:'حفظ',lgCancel:'إلغاء',
   lgBefore:'هذا الوقت قبل دخول الصلاة.',lgFuture:'هذا الوقت في المستقبل.',lgMissed:'فاتت · أضيفت إلى القضاء',lgLate:'بعد خروج الوقت',lgTime:'الوقت',
   rwT:'السنن',rwB:n=>`${n} قبلها`,rwA:n=>`${n} بعدها`,rwWitr:'الوتر',rwNote:'الذهبي = مؤكدة.',
   ovTimes:'الأوقات',ovFast:'الصيام',ovLog:'السجل',colHijri:'الهجري',colSuhur:'نهاية السحور',colIftar:'الإفطار',
@@ -1143,6 +1215,8 @@ function renderSun(d) {
   const fr = d.forbidden.map(f => `<dt style="background:${COL.haram}"></dt><dd>${esc(l[f.key])}</dd><dd class="t">${f.friday ? esc(l.fFri) : fT(f.from, 'down') + '–' + fT(f.to, 'up')}</dd>`).join('');
   $('#solForbid').innerHTML = `<h3>${esc(l.forbidTitle)}</h3><dl class="rows">${fr}</dl>`;
   drawSky(d);
+  lastSunD = d; renderMeasure(d); renderGrades(d); renderNightBox(d);
+  if (!$('#v-sol').hidden) renderYearLazy();
 }
 
 // ---------- adhan ----------
@@ -1634,6 +1708,149 @@ function printRange() {
 }
 $('#prBtn').addEventListener('click', printRange);
 
+// ---------- Sol: measure, altitude table, night box, year chart ----------
+const fTs = t => { const x = new Date(t); return dig(`${pad(x.getHours())}:${pad(x.getMinutes())}:${pad(x.getSeconds())}`); };
+const hAt = t => { const a = C.appAlt(t, st.lat, st.lon); return a > -1 ? a : C.alt(t, st.lat, st.lon); };
+const numIn = v => { const n = parseFloat(String(v).replace(',', '.').replace(/[^\d.]/g, '')); return isFinite(n) ? n : NaN; };
+const sgn = x => (x >= 0 ? '+' : '−') + nf(Math.abs(x), 2);
+const nfm = (x, d) => nf(x, d).replace('-', '−');
+let lastSunD = null;
+
+function buildMeasure() {
+  const l = L(), m = st.meas || {};
+  $('#solMeas').innerHTML = `<h3>${esc(l.msT)}</h3>
+    <div class="grid"><label>${esc(l.msH)}<input id="msH" inputmode="decimal" autocomplete="off" placeholder="1" value="${esc(m.h || '')}"></label>
+    <label>${esc(l.msS)}<input id="msS" inputmode="decimal" autocomplete="off" placeholder="0" value=""></label></div>
+    <p class="small" style="margin:8px 0 0">${esc(l.msUnit)} ${esc(l.msTip)}</p><div id="msOut" class="ms-out" aria-live="polite"></div>`;
+}
+function solveAlt(a, b, target, rising) {
+  if (a === null || b === null) return null;
+  for (let i = 0; i < 40; i++) { const mid = (a + b) / 2, v = C.appAlt(mid, st.lat, st.lon); if ((v < target) === rising) a = mid; else b = mid; }
+  return (a + b) / 2;
+}
+function renderMeasure(d) {
+  const out = $('#msOut'); if (!out || !d) return;
+  const l = L(), H = numIn($('#msH').value), S = numIn($('#msS').value);
+  if (!(H > 0) || !(S > 0)) { out.innerHTML = ''; return; }
+  const now = Date.now(), na = C.appAlt(now, st.lat, st.lon);
+  if (na <= 0.3) { out.innerHTML = `<p>${esc(l.msNight)}</p>`; return; }
+  const a = Math.atan(H / S) / RAD, lines = [];
+  lines.push(`<p class="ms-big">${esc(l.msAlt(nf(a, 2)))}</p>`);
+  lines.push(`<p>${esc(l.msCalc(nf(na, 2), sgn(a - na)))}</p>`);
+  const morning = now < d.transit;
+  if (a > d.noonAlt + 0.05) lines.push(`<p class="ms-warn">${esc(l.msHigh)}</p>`);
+  else {
+    const t = morning ? solveAlt(d.shuruq, d.transit, a, true) : solveAlt(d.transit, d.maghrib, a, false);
+    if (t) lines.push(`<p>${esc(l.msClock(fTs(t), fTs(now)))}</p>`);
+  }
+  const lim1 = H * d.asrShadow, lim2 = H * d.ikhShadow;
+  let stt, col;
+  if (morning) { stt = l.msMorning; col = 'var(--mut)'; }
+  else if (S < lim1) { stt = l.msAsrNot; col = 'var(--jaw)'; }
+  else if (S < lim2) { stt = l.msAsrYes; col = 'var(--ikh)'; }
+  else { stt = l.msIkhOut; col = 'var(--mak)'; }
+  lines.push(`<p class="ms-st"><i style="background:${col}"></i>${esc(stt)}</p>`);
+  lines.push(`<p class="small">${esc(l.msLimits(nf(lim1, 2), nf(lim2, 2)))}</p>`);
+  out.innerHTML = lines.join('');
+}
+$('#solMeas').addEventListener('input', ev => {
+  if (ev.target.id === 'msH') { st.meas = {h:String(ev.target.value).slice(0, 12)}; save(); }
+  renderMeasure(lastSunD);
+});
+
+const GT = ['kadhibMorning', 'sadiq', 'isfar', 'humra', 'shuruq', 'rumh', 'forbidFrom', 'transit', 'zawal', 'asr', 'ikh', 'gul', 'maghrib', 'isha'];
+function renderGrades(d) {
+  const l = L(), c = st.cfg, deg = {kadhibMorning:-c.kadhib, sadiq:-c.fajr, isfar:-c.isfar, humra:-c.humra, rumh:c.rumh, gul:c.gul, isha:-c.isha};
+  const rows = GT.filter(k => typeof d[k] === 'number').map(k => {
+    const taq = ((k === 'sadiq' || k === 'kadhibMorning' || k === 'isfar' || k === 'humra') && d.fajrTaqdir) || (k === 'isha' && d.ishaTaqdir);
+    const nm = l.gtN[k] + (deg[k] !== undefined && !taq ? ` (${deg[k] < 0 ? '−' : ''}${dig(Math.abs(deg[k]))}°)` : '');
+    return `<tr class="${k === 'transit' ? 'gt-noon' : ''}"><td>${esc(nm)}${taq ? ` <span class="ft warn">${esc(l.gtTaq)}</span>` : ''}</td><td class="tn">${fTs(d[k])}</td><td class="tn">${nfm(hAt(d[k]), 2)}°</td></tr>`;
+  }).join('');
+  $('#solGrades').innerHTML = `<h3>${esc(l.gtT)}</h3><div class="scroll"><table class="ov gt"><thead><tr><th>${esc(l.gtLim)}</th><th>${esc(l.gtKl)}</th><th>${esc(l.gtAlt)}</th></tr></thead><tbody>${rows}</tbody></table></div><p class="small">${esc(l.gtNote)}</p>`;
+}
+
+const inWin = dd => { const [fm, fd] = st.cfg.winFrom.split('-').map(Number), [tm, td2] = st.cfg.winTo.split('-').map(Number), a = fm * 100 + fd, b = tm * 100 + td2, x = dd.m * 100 + dd.d; return a <= b ? x >= a && x <= b : x >= a || x <= b; };
+function renderNightBox(d) {
+  const l = L(), now = Date.now(), ta = C.alt(now, st.lat, st.lon), pa = C.appAlt(now, st.lat, st.lon);
+  const past = now < d.transit, mid = d.transit + (past ? -12 : 12) * 3600e3;
+  let tm = mid, lo = C.alt(mid, st.lat, st.lon);
+  for (let k = -120; k <= 120; k += 2) { const t = mid + k * MIN, a = C.alt(t, st.lat, st.lon); if (a < lo) { lo = a; tm = t; } }
+  const deg = st.cfg.fajr, nd = past ? C.shift(todayD(), -1) : todayD();
+  const lines = [pa > 0 ? l.nbUp(nf(pa, 1)) : l.nbNow(nf(-ta, 1)), (past ? l.nbLowPast : l.nbLow)(fT(tm, 'near'), nfm(lo, 1)), lo <= -deg ? l.nbYes(dig(deg)) : l.nbNo(dig(deg))];
+  if (inWin(nd)) lines.push(l.nbWin);
+  // gauge 0° .. −20°
+  const G = 20, gx = v => 14 + 292 * Math.min(G, Math.max(0, -v)) / G;
+  const marks = [[-deg, 'var(--jaw)'], [-st.cfg.kadhib, 'var(--mut)'], [-18, 'var(--mut)']];
+  const ticks = [0, -5, -10, -15, -20].map(v => `<text x="${gx(v)}" y="64" text-anchor="middle">${v ? '−' + dig(-v) : dig(0)}°</text>`).join('');
+  const mk = (v, c, lab, up) => `<g style="color:${c}"><path d="M${gx(v)},${up ? 16 : 34} l-5,${up ? -8 : 8} h10Z" fill="currentColor"/><text x="${gx(v)}" y="${up ? 5 : 46}" text-anchor="middle" fill="currentColor" font-weight="600">${esc(lab)}</text></g>`;
+  const loLab = lo < -G ? '↓ ' + nfm(lo, 0) + '°' : nfm(lo, 1) + '°';
+  const svg = `<svg class="nbg" viewBox="0 0 320 68" role="img" aria-label="${esc(l.nbAxis)}"><defs><linearGradient id="nbG" x1="0" x2="1"><stop offset="0" style="stop-color:var(--mak)"/><stop offset=".4" style="stop-color:var(--jaw)"/><stop offset="1" style="stop-color:var(--sunk)"/></linearGradient></defs>
+    <rect x="14" y="20" width="292" height="10" rx="5" fill="url(#nbG)"/>${marks.map(([v, c]) => `<rect x="${gx(v) - 0.75}" y="17" width="1.5" height="16" style="fill:${c}"/>`).join('')}
+    ${ta < 0 && ta > -G ? mk(ta, 'var(--gold)', l.nbNowL, true) : ''}${mk(Math.max(lo, -G), 'var(--ink)', loLab, false)}<g class="nbt">${ticks}</g></svg>`;
+  $('#solNight').innerHTML = `<h3>${esc(l.nbT)}</h3>${svg}${lines.map(x => `<p>${esc(x)}</p>`).join('')}`;
+}
+
+// year chart
+let yrCache = null, yrSel = null, yrTimer = null;
+function yearData() {
+  const y = todayD().y, key = [y, st.lat, st.lon, JSON.stringify(st.cfg), !!st.travel].join('|');
+  if (yrCache && yrCache.key === key) return yrCache;
+  const pts = [];
+  for (let i = 0; i < 366; i += 2) {
+    const dd = C.shift({y, m:1, d:1}, i); if (dd.y !== y) break;
+    const d = C.day(dd, loc(), cfgE());
+    pts.push({i, dd, fajr:d.sadiq, shuruq:d.shuruq, dhuhr:d.zawal, asr:d.asr, maghrib:d.maghrib, isha:d.isha,
+      f15:C.event(dd, loc(), -st.cfg.fajr, true), i15:C.event(dd, loc(), -st.cfg.isha, false), taq:!!(d.fajrTaqdir || d.ishaTaqdir)});
+  }
+  yrCache = {key, y, pts}; return yrCache;
+}
+const hourOf = (t, dd) => { const x = new Date(t), base = new Date(dd.y, dd.m - 1, dd.d), day0 = new Date(x.getFullYear(), x.getMonth(), x.getDate()); return Math.round((day0 - base) / 864e5) * 24 + x.getHours() + x.getMinutes() / 60; };
+const YS = [['fajr', 'var(--jaw)'], ['shuruq', 'var(--mut)'], ['dhuhr', 'var(--gold)'], ['asr', 'var(--mak)'], ['maghrib', 'var(--har)'], ['isha', 'var(--ikh)']];
+const YG = {x0:30, x1:352, y0:10, y1:226, H:26};
+const yX = i => YG.x0 + (YG.x1 - YG.x0) * i / 365, yY = h => YG.y0 + (YG.y1 - YG.y0) * h / YG.H;
+const doy = dd => Math.round((noon(dd) - new Date(dd.y, 0, 1, 12)) / 864e5);
+function renderYear() {
+  const l = L(), box = $('#solYear'); if (!box) return;
+  const Y = yearData();
+  const path = src => { let s = '', pen = false; for (const p of Y.pts) { const t = p[src]; if (typeof t !== 'number') { pen = false; continue; } s += (pen ? 'L' : 'M') + yX(p.i).toFixed(1) + ',' + yY(hourOf(t, p.dd)).toFixed(1); pen = true; } return s; };
+  const [fm, fd] = st.cfg.winFrom.split('-').map(Number), [tm, td2] = st.cfg.winTo.split('-').map(Number);
+  const wa = doy({y:Y.y, m:fm, d:fd}), wb = doy({y:Y.y, m:tm, d:td2});
+  const grid = [0, 3, 6, 9, 12, 15, 18, 21, 24].map(h => `<line x1="${YG.x0}" x2="${YG.x1}" y1="${yY(h)}" y2="${yY(h)}" class="yg"/><text x="${YG.x0 - 4}" y="${yY(h) + 3.5}" text-anchor="end">${dig(pad(h % 24))}</text>`).join('');
+  const mf = new Intl.DateTimeFormat(locale(), {month:'narrow'});
+  const months = Array.from({length:12}, (_, m) => { const x = yX(doy({y:Y.y, m:m + 1, d:1})); return `<line x1="${x}" x2="${x}" y1="${YG.y0}" y2="${YG.y1}" class="yg"/><text x="${x + (YG.x1 - YG.x0) / 24}" y="${YG.y1 + 13}" text-anchor="middle">${esc(mf.format(new Date(Y.y, m, 15)))}</text>`; }).join('');
+  const band = wa <= wb ? `<rect x="${yX(wa)}" y="${YG.y0}" width="${yX(wb) - yX(wa)}" height="${YG.y1 - YG.y0}" class="yband"/><text x="${(yX(wa) + yX(wb)) / 2}" y="${yY(15.4)}" text-anchor="middle" class="yblab" data-y>${esc(l.yrBand)}</text>` : '';
+  const lines = YS.map(([k, c]) => `<path d="${path(k)}" fill="none" style="stroke:${c}" stroke-width="${k === 'shuruq' ? 1.2 : 2}" stroke-linejoin="round"/>`).join('')
+    + `<path d="${path('f15')}" fill="none" style="stroke:var(--jaw)" stroke-width="1.4" stroke-dasharray="3 3" opacity=".8"/><path d="${path('i15')}" fill="none" style="stroke:var(--ikh)" stroke-width="1.4" stroke-dasharray="3 3" opacity=".8"/>`;
+  const tx = yX(doy(todayD()));
+  box.innerHTML = `<h3>${esc(l.yrT)} ${dig(Y.y)}</h3>
+    <svg id="yrSvg" class="yr" viewBox="0 0 360 246" role="img" aria-label="${esc(l.yrT)}">${band}<g class="yax">${grid}${months}</g>${lines}
+    <line x1="${tx}" x2="${tx}" y1="${YG.y0}" y2="${YG.y1}" class="ytoday"/><line id="yrCur" x1="0" x2="0" y1="${YG.y0}" y2="${YG.y1}" class="ycur"/></svg>
+    <div class="ylg">${YS.map(([k, c]) => `<span><i style="background:${c}"></i>${esc(l.p[k])}</span>`).join('')}</div>
+    <p class="small" style="margin:6px 0 0">${esc(l.yrPure(dig(st.cfg.fajr)))} ${esc(l.yrTap)}</p><p id="yrRead" class="yread" aria-live="polite"></p>`;
+  const svg = $('#yrSvg');
+  const pick = ev => { const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 360, i = (x - YG.x0) / (YG.x1 - YG.x0) * 365; yrSel = Math.max(0, Math.min(Y.pts.length - 1, Math.round(i / 2))); yrRead(); };
+  svg.addEventListener('pointerdown', ev => { pick(ev); svg.setPointerCapture && svg.setPointerCapture(ev.pointerId); });
+  svg.addEventListener('pointermove', ev => { if (ev.buttons || ev.pointerType === 'mouse') pick(ev); });
+  if (yrSel === null || yrSel >= Y.pts.length) yrSel = Math.min(Y.pts.length - 1, Math.floor(doy(todayD()) / 2));
+  yrRead();
+}
+function yrRead() {
+  const l = L(), Y = yrCache; if (!Y) return;
+  const p = Y.pts[yrSel], cur = $('#yrCur'); if (!p || !cur) return;
+  cur.setAttribute('x1', yX(p.i)); cur.setAttribute('x2', yX(p.i));
+  const df = new Intl.DateTimeFormat(locale(), {day:'numeric', month:'long'});
+  const parts = YS.map(([k]) => typeof p[k] === 'number' ? `${l.p[k]} ${fT(p[k], k === 'shuruq' ? 'down' : 'up')}` : null).filter(Boolean);
+  $('#yrRead').textContent = `${df.format(noon(p.dd))}: ${parts.join(' · ')}${p.taq ? ' · ' + l.gtTaq : ''}`;
+}
+function renderYearLazy() {
+  const box = $('#solYear'); if (!box) return;
+  const base = [todayD().y, st.lat, st.lon, JSON.stringify(st.cfg), !!st.travel].join('|'), key = base + '|' + st.lang;
+  if (box.dataset.key === key) return;
+  box.dataset.key = key;
+  if (!yrCache || yrCache.key !== base) box.innerHTML = `<h3>${esc(L().yrT)}</h3><p class="mut">${esc(L().yrCalc)}</p>`;
+  clearTimeout(yrTimer); yrTimer = setTimeout(renderYear, 30);
+}
+
 // ---------- static texts, views ----------
 function renderStatic() {
   const l = L(), h = document.documentElement;
@@ -1655,7 +1872,7 @@ function showView(force) {
   $$('.tabs a').forEach(a => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (v !== 'qibla' && compassOn) stopCompass();
   if (v === 'bedetider') { if (sameD(view, curDay) || sameD(view, todayD())) goNow(); else requestAnimationFrame(() => go(slideIdx, false)); }
-  if (v === 'sol') requestAnimationFrame(() => drawSky());
+  if (v === 'sol') { requestAnimationFrame(() => drawSky()); renderYearLazy(); }
   if (v === 'qadha') qSumRender();
   window.scrollTo(0, 0);
 }
@@ -1674,7 +1891,7 @@ function applyQadhaOn() {
   if (!on && location.hash.slice(1) === 'qadha') showView('mere');
 }
 $('#qOn').addEventListener('change', e => { st.qadhaOn = e.target.checked; save(); applyQadhaOn(); });
-function renderAll() { renderStatic(); refresh(true); renderAdhan(); buildQadha(); applyQadhaOn(); renderRem(); renderTravel(); renderPlaces(); }
+function renderAll() { renderStatic(); buildMeasure(); refresh(true); renderAdhan(); buildQadha(); applyQadhaOn(); renderRem(); renderTravel(); renderPlaces(); }
 function tick() {
   const was = curPrayer + JSON.stringify(curDay), onNow = sameD(view, curDay);
   const t = JSON.stringify(todayD());
@@ -1691,7 +1908,7 @@ const pwa = navigator.standalone === true || matchMedia('(display-mode: standalo
 function fitH() { if (!pwa) return; const land = matchMedia('(orientation: landscape)').matches, a = screen.width, b = screen.height; document.documentElement.style.setProperty('--fullH', (land ? Math.min(a, b) : Math.max(a, b)) + 'px'); }
 if (pwa) { document.documentElement.classList.add('pwa'); fitH(); addEventListener('resize', fitH); addEventListener('orientationchange', fitH); }
 if (st.qadhaOn === undefined) st.qadhaOn = PR.some(k => qd.owed[k] > 0);
-renderStatic(); renderNow(); view = curDay; refresh(false); renderAdhan(); buildQadha(); applyQadhaOn(); renderRem(); renderTravel(); renderPlaces(); showView(); applyWake();
+renderStatic(); buildMeasure(); renderNow(); view = curDay; refresh(false); renderAdhan(); buildQadha(); applyQadhaOn(); renderRem(); renderTravel(); renderPlaces(); showView(); applyWake();
 try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !/claude\.ai|claudeusercontent|anthropic/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 }
 
