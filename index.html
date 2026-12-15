@@ -239,32 +239,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 </style>
 
 <style>
-.ms-out p{margin:8px 0 0}
-.ms-out .ms-big{font-size:18px;font-weight:600;color:var(--gold);margin-top:12px}
-.ms-warn{color:var(--mak);font-weight:600}
-.ms-st{display:flex;gap:8px;align-items:center;font-weight:600}
-.ms-st i{width:10px;height:10px;border-radius:50%;flex:none}
-#solMeas .grid input{min-height:44px;border-radius:12px;border:1px solid var(--gl);background:var(--bg);padding:0 12px;font-variant-numeric:tabular-nums}
 .gt td{white-space:normal}
 .gt td.tn{white-space:nowrap;text-align:end;font-variant-numeric:tabular-nums}
 .gt th:not(:first-child){text-align:end}
 .gt tr.gt-noon td{color:var(--gold);font-weight:600}
-.nbg{width:100%;height:auto;display:block;margin:2px 0 6px;font:10px Poppins,sans-serif;overflow:visible}
-.nbg .nbt text{fill:var(--mut)}
-.nbg text,.yr text{direction:ltr;unicode-bidi:plaintext}
-#solNight p{margin:6px 0 0;font-size:14px}
-#solNight p:first-of-type{font-weight:600}
-.yr{width:100%;height:auto;display:block;font:9px Poppins,sans-serif;touch-action:none;cursor:crosshair}
-.yr .yax text{fill:var(--mut)}
-.yr .yg{stroke:var(--line);stroke-width:.6}
-.yr .yband{fill:color-mix(in srgb,var(--g2) 13%,transparent)}
-.yr .yblab{fill:var(--gold);font-weight:600}
-.yr .ytoday{stroke:var(--gold);stroke-width:1;stroke-dasharray:2 2}
-.yr .ycur{stroke:var(--ink);stroke-width:1.2}
-.ylg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mut);margin-top:6px}
-.ylg span{display:inline-flex;align-items:center;gap:5px}
-.ylg i{width:12px;height:3px;border-radius:2px}
-.yread{font-size:14px;font-weight:600;margin:8px 0 0;font-variant-numeric:tabular-nums}
 </style>
 <main>
 <section class="view wrap" id="v-bedetider">
@@ -348,12 +326,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 </style>
 <section class="view wrap" id="v-sol" hidden>
   <div class="card" style="padding:12px 12px 0;overflow:hidden"><svg id="sky" role="img" aria-label="Solens bane i dag"></svg></div>
-  <div class="card" id="solNight"></div>
   <div class="card" id="solShadow"></div>
-  <div class="card" id="solMeas"></div>
   <div class="card" id="solGrades"></div>
   <div class="card" id="solForbid"></div>
-  <div class="card" id="solYear"></div>
 </section>
 
 <style>
@@ -1215,8 +1190,7 @@ function renderSun(d) {
   const fr = d.forbidden.map(f => `<dt style="background:${COL.haram}"></dt><dd>${esc(l[f.key])}</dd><dd class="t">${f.friday ? esc(l.fFri) : fT(f.from, 'down') + '–' + fT(f.to, 'up')}</dd>`).join('');
   $('#solForbid').innerHTML = `<h3>${esc(l.forbidTitle)}</h3><dl class="rows">${fr}</dl>`;
   drawSky(d);
-  lastSunD = d; renderMeasure(d); renderGrades(d); renderNightBox(d);
-  if (!$('#v-sol').hidden) renderYearLazy();
+  renderGrades(d);
 }
 
 // ---------- adhan ----------
@@ -1711,52 +1685,7 @@ $('#prBtn').addEventListener('click', printRange);
 // ---------- Sol: measure, altitude table, night box, year chart ----------
 const fTs = t => { const x = new Date(t); return dig(`${pad(x.getHours())}:${pad(x.getMinutes())}:${pad(x.getSeconds())}`); };
 const hAt = t => { const a = C.appAlt(t, st.lat, st.lon); return a > -1 ? a : C.alt(t, st.lat, st.lon); };
-const numIn = v => { const n = parseFloat(String(v).replace(',', '.').replace(/[^\d.]/g, '')); return isFinite(n) ? n : NaN; };
-const sgn = x => (x >= 0 ? '+' : '−') + nf(Math.abs(x), 2);
 const nfm = (x, d) => nf(x, d).replace('-', '−');
-let lastSunD = null;
-
-function buildMeasure() {
-  const l = L(), m = st.meas || {};
-  $('#solMeas').innerHTML = `<h3>${esc(l.msT)}</h3>
-    <div class="grid"><label>${esc(l.msH)}<input id="msH" inputmode="decimal" autocomplete="off" placeholder="1" value="${esc(m.h || '')}"></label>
-    <label>${esc(l.msS)}<input id="msS" inputmode="decimal" autocomplete="off" placeholder="0" value=""></label></div>
-    <p class="small" style="margin:8px 0 0">${esc(l.msUnit)} ${esc(l.msTip)}</p><div id="msOut" class="ms-out" aria-live="polite"></div>`;
-}
-function solveAlt(a, b, target, rising) {
-  if (a === null || b === null) return null;
-  for (let i = 0; i < 40; i++) { const mid = (a + b) / 2, v = C.appAlt(mid, st.lat, st.lon); if ((v < target) === rising) a = mid; else b = mid; }
-  return (a + b) / 2;
-}
-function renderMeasure(d) {
-  const out = $('#msOut'); if (!out || !d) return;
-  const l = L(), H = numIn($('#msH').value), S = numIn($('#msS').value);
-  if (!(H > 0) || !(S > 0)) { out.innerHTML = ''; return; }
-  const now = Date.now(), na = C.appAlt(now, st.lat, st.lon);
-  if (na <= 0.3) { out.innerHTML = `<p>${esc(l.msNight)}</p>`; return; }
-  const a = Math.atan(H / S) / RAD, lines = [];
-  lines.push(`<p class="ms-big">${esc(l.msAlt(nf(a, 2)))}</p>`);
-  lines.push(`<p>${esc(l.msCalc(nf(na, 2), sgn(a - na)))}</p>`);
-  const morning = now < d.transit;
-  if (a > d.noonAlt + 0.05) lines.push(`<p class="ms-warn">${esc(l.msHigh)}</p>`);
-  else {
-    const t = morning ? solveAlt(d.shuruq, d.transit, a, true) : solveAlt(d.transit, d.maghrib, a, false);
-    if (t) lines.push(`<p>${esc(l.msClock(fTs(t), fTs(now)))}</p>`);
-  }
-  const lim1 = H * d.asrShadow, lim2 = H * d.ikhShadow;
-  let stt, col;
-  if (morning) { stt = l.msMorning; col = 'var(--mut)'; }
-  else if (S < lim1) { stt = l.msAsrNot; col = 'var(--jaw)'; }
-  else if (S < lim2) { stt = l.msAsrYes; col = 'var(--ikh)'; }
-  else { stt = l.msIkhOut; col = 'var(--mak)'; }
-  lines.push(`<p class="ms-st"><i style="background:${col}"></i>${esc(stt)}</p>`);
-  lines.push(`<p class="small">${esc(l.msLimits(nf(lim1, 2), nf(lim2, 2)))}</p>`);
-  out.innerHTML = lines.join('');
-}
-$('#solMeas').addEventListener('input', ev => {
-  if (ev.target.id === 'msH') { st.meas = {h:String(ev.target.value).slice(0, 12)}; save(); }
-  renderMeasure(lastSunD);
-});
 
 const GT = ['kadhibMorning', 'sadiq', 'isfar', 'humra', 'shuruq', 'rumh', 'forbidFrom', 'transit', 'zawal', 'asr', 'ikh', 'gul', 'maghrib', 'isha'];
 function renderGrades(d) {
@@ -1767,88 +1696,6 @@ function renderGrades(d) {
     return `<tr class="${k === 'transit' ? 'gt-noon' : ''}"><td>${esc(nm)}${taq ? ` <span class="ft warn">${esc(l.gtTaq)}</span>` : ''}</td><td class="tn">${fTs(d[k])}</td><td class="tn">${nfm(hAt(d[k]), 2)}°</td></tr>`;
   }).join('');
   $('#solGrades').innerHTML = `<h3>${esc(l.gtT)}</h3><div class="scroll"><table class="ov gt"><thead><tr><th>${esc(l.gtLim)}</th><th>${esc(l.gtKl)}</th><th>${esc(l.gtAlt)}</th></tr></thead><tbody>${rows}</tbody></table></div><p class="small">${esc(l.gtNote)}</p>`;
-}
-
-const inWin = dd => { const [fm, fd] = st.cfg.winFrom.split('-').map(Number), [tm, td2] = st.cfg.winTo.split('-').map(Number), a = fm * 100 + fd, b = tm * 100 + td2, x = dd.m * 100 + dd.d; return a <= b ? x >= a && x <= b : x >= a || x <= b; };
-function renderNightBox(d) {
-  const l = L(), now = Date.now(), ta = C.alt(now, st.lat, st.lon), pa = C.appAlt(now, st.lat, st.lon);
-  const past = now < d.transit, mid = d.transit + (past ? -12 : 12) * 3600e3;
-  let tm = mid, lo = C.alt(mid, st.lat, st.lon);
-  for (let k = -120; k <= 120; k += 2) { const t = mid + k * MIN, a = C.alt(t, st.lat, st.lon); if (a < lo) { lo = a; tm = t; } }
-  const deg = st.cfg.fajr, nd = past ? C.shift(todayD(), -1) : todayD();
-  const lines = [pa > 0 ? l.nbUp(nf(pa, 1)) : l.nbNow(nf(-ta, 1)), (past ? l.nbLowPast : l.nbLow)(fT(tm, 'near'), nfm(lo, 1)), lo <= -deg ? l.nbYes(dig(deg)) : l.nbNo(dig(deg))];
-  if (inWin(nd)) lines.push(l.nbWin);
-  // gauge 0° .. −20°
-  const G = 20, gx = v => 14 + 292 * Math.min(G, Math.max(0, -v)) / G;
-  const marks = [[-deg, 'var(--jaw)'], [-st.cfg.kadhib, 'var(--mut)'], [-18, 'var(--mut)']];
-  const ticks = [0, -5, -10, -15, -20].map(v => `<text x="${gx(v)}" y="64" text-anchor="middle">${v ? '−' + dig(-v) : dig(0)}°</text>`).join('');
-  const mk = (v, c, lab, up) => `<g style="color:${c}"><path d="M${gx(v)},${up ? 16 : 34} l-5,${up ? -8 : 8} h10Z" fill="currentColor"/><text x="${gx(v)}" y="${up ? 5 : 46}" text-anchor="middle" fill="currentColor" font-weight="600">${esc(lab)}</text></g>`;
-  const loLab = lo < -G ? '↓ ' + nfm(lo, 0) + '°' : nfm(lo, 1) + '°';
-  const svg = `<svg class="nbg" viewBox="0 0 320 68" role="img" aria-label="${esc(l.nbAxis)}"><defs><linearGradient id="nbG" x1="0" x2="1"><stop offset="0" style="stop-color:var(--mak)"/><stop offset=".4" style="stop-color:var(--jaw)"/><stop offset="1" style="stop-color:var(--sunk)"/></linearGradient></defs>
-    <rect x="14" y="20" width="292" height="10" rx="5" fill="url(#nbG)"/>${marks.map(([v, c]) => `<rect x="${gx(v) - 0.75}" y="17" width="1.5" height="16" style="fill:${c}"/>`).join('')}
-    ${ta < 0 && ta > -G ? mk(ta, 'var(--gold)', l.nbNowL, true) : ''}${mk(Math.max(lo, -G), 'var(--ink)', loLab, false)}<g class="nbt">${ticks}</g></svg>`;
-  $('#solNight').innerHTML = `<h3>${esc(l.nbT)}</h3>${svg}${lines.map(x => `<p>${esc(x)}</p>`).join('')}`;
-}
-
-// year chart
-let yrCache = null, yrSel = null, yrTimer = null;
-function yearData() {
-  const y = todayD().y, key = [y, st.lat, st.lon, JSON.stringify(st.cfg), !!st.travel].join('|');
-  if (yrCache && yrCache.key === key) return yrCache;
-  const pts = [];
-  for (let i = 0; i < 366; i += 2) {
-    const dd = C.shift({y, m:1, d:1}, i); if (dd.y !== y) break;
-    const d = C.day(dd, loc(), cfgE());
-    pts.push({i, dd, fajr:d.sadiq, shuruq:d.shuruq, dhuhr:d.zawal, asr:d.asr, maghrib:d.maghrib, isha:d.isha,
-      f15:C.event(dd, loc(), -st.cfg.fajr, true), i15:C.event(dd, loc(), -st.cfg.isha, false), taq:!!(d.fajrTaqdir || d.ishaTaqdir)});
-  }
-  yrCache = {key, y, pts}; return yrCache;
-}
-const hourOf = (t, dd) => { const x = new Date(t), base = new Date(dd.y, dd.m - 1, dd.d), day0 = new Date(x.getFullYear(), x.getMonth(), x.getDate()); return Math.round((day0 - base) / 864e5) * 24 + x.getHours() + x.getMinutes() / 60; };
-const YS = [['fajr', 'var(--jaw)'], ['shuruq', 'var(--mut)'], ['dhuhr', 'var(--gold)'], ['asr', 'var(--mak)'], ['maghrib', 'var(--har)'], ['isha', 'var(--ikh)']];
-const YG = {x0:30, x1:352, y0:10, y1:226, H:26};
-const yX = i => YG.x0 + (YG.x1 - YG.x0) * i / 365, yY = h => YG.y0 + (YG.y1 - YG.y0) * h / YG.H;
-const doy = dd => Math.round((noon(dd) - new Date(dd.y, 0, 1, 12)) / 864e5);
-function renderYear() {
-  const l = L(), box = $('#solYear'); if (!box) return;
-  const Y = yearData();
-  const path = src => { let s = '', pen = false; for (const p of Y.pts) { const t = p[src]; if (typeof t !== 'number') { pen = false; continue; } s += (pen ? 'L' : 'M') + yX(p.i).toFixed(1) + ',' + yY(hourOf(t, p.dd)).toFixed(1); pen = true; } return s; };
-  const [fm, fd] = st.cfg.winFrom.split('-').map(Number), [tm, td2] = st.cfg.winTo.split('-').map(Number);
-  const wa = doy({y:Y.y, m:fm, d:fd}), wb = doy({y:Y.y, m:tm, d:td2});
-  const grid = [0, 3, 6, 9, 12, 15, 18, 21, 24].map(h => `<line x1="${YG.x0}" x2="${YG.x1}" y1="${yY(h)}" y2="${yY(h)}" class="yg"/><text x="${YG.x0 - 4}" y="${yY(h) + 3.5}" text-anchor="end">${dig(pad(h % 24))}</text>`).join('');
-  const mf = new Intl.DateTimeFormat(locale(), {month:'narrow'});
-  const months = Array.from({length:12}, (_, m) => { const x = yX(doy({y:Y.y, m:m + 1, d:1})); return `<line x1="${x}" x2="${x}" y1="${YG.y0}" y2="${YG.y1}" class="yg"/><text x="${x + (YG.x1 - YG.x0) / 24}" y="${YG.y1 + 13}" text-anchor="middle">${esc(mf.format(new Date(Y.y, m, 15)))}</text>`; }).join('');
-  const band = wa <= wb ? `<rect x="${yX(wa)}" y="${YG.y0}" width="${yX(wb) - yX(wa)}" height="${YG.y1 - YG.y0}" class="yband"/><text x="${(yX(wa) + yX(wb)) / 2}" y="${yY(15.4)}" text-anchor="middle" class="yblab" data-y>${esc(l.yrBand)}</text>` : '';
-  const lines = YS.map(([k, c]) => `<path d="${path(k)}" fill="none" style="stroke:${c}" stroke-width="${k === 'shuruq' ? 1.2 : 2}" stroke-linejoin="round"/>`).join('')
-    + `<path d="${path('f15')}" fill="none" style="stroke:var(--jaw)" stroke-width="1.4" stroke-dasharray="3 3" opacity=".8"/><path d="${path('i15')}" fill="none" style="stroke:var(--ikh)" stroke-width="1.4" stroke-dasharray="3 3" opacity=".8"/>`;
-  const tx = yX(doy(todayD()));
-  box.innerHTML = `<h3>${esc(l.yrT)} ${dig(Y.y)}</h3>
-    <svg id="yrSvg" class="yr" viewBox="0 0 360 246" role="img" aria-label="${esc(l.yrT)}">${band}<g class="yax">${grid}${months}</g>${lines}
-    <line x1="${tx}" x2="${tx}" y1="${YG.y0}" y2="${YG.y1}" class="ytoday"/><line id="yrCur" x1="0" x2="0" y1="${YG.y0}" y2="${YG.y1}" class="ycur"/></svg>
-    <div class="ylg">${YS.map(([k, c]) => `<span><i style="background:${c}"></i>${esc(l.p[k])}</span>`).join('')}</div>
-    <p class="small" style="margin:6px 0 0">${esc(l.yrPure(dig(st.cfg.fajr)))} ${esc(l.yrTap)}</p><p id="yrRead" class="yread" aria-live="polite"></p>`;
-  const svg = $('#yrSvg');
-  const pick = ev => { const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 360, i = (x - YG.x0) / (YG.x1 - YG.x0) * 365; yrSel = Math.max(0, Math.min(Y.pts.length - 1, Math.round(i / 2))); yrRead(); };
-  svg.addEventListener('pointerdown', ev => { pick(ev); svg.setPointerCapture && svg.setPointerCapture(ev.pointerId); });
-  svg.addEventListener('pointermove', ev => { if (ev.buttons || ev.pointerType === 'mouse') pick(ev); });
-  if (yrSel === null || yrSel >= Y.pts.length) yrSel = Math.min(Y.pts.length - 1, Math.floor(doy(todayD()) / 2));
-  yrRead();
-}
-function yrRead() {
-  const l = L(), Y = yrCache; if (!Y) return;
-  const p = Y.pts[yrSel], cur = $('#yrCur'); if (!p || !cur) return;
-  cur.setAttribute('x1', yX(p.i)); cur.setAttribute('x2', yX(p.i));
-  const df = new Intl.DateTimeFormat(locale(), {day:'numeric', month:'long'});
-  const parts = YS.map(([k]) => typeof p[k] === 'number' ? `${l.p[k]} ${fT(p[k], k === 'shuruq' ? 'down' : 'up')}` : null).filter(Boolean);
-  $('#yrRead').textContent = `${df.format(noon(p.dd))}: ${parts.join(' · ')}${p.taq ? ' · ' + l.gtTaq : ''}`;
-}
-function renderYearLazy() {
-  const box = $('#solYear'); if (!box) return;
-  const base = [todayD().y, st.lat, st.lon, JSON.stringify(st.cfg), !!st.travel].join('|'), key = base + '|' + st.lang;
-  if (box.dataset.key === key) return;
-  box.dataset.key = key;
-  if (!yrCache || yrCache.key !== base) box.innerHTML = `<h3>${esc(L().yrT)}</h3><p class="mut">${esc(L().yrCalc)}</p>`;
-  clearTimeout(yrTimer); yrTimer = setTimeout(renderYear, 30);
 }
 
 // ---------- static texts, views ----------
@@ -1872,7 +1719,7 @@ function showView(force) {
   $$('.tabs a').forEach(a => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (v !== 'qibla' && compassOn) stopCompass();
   if (v === 'bedetider') { if (sameD(view, curDay) || sameD(view, todayD())) goNow(); else requestAnimationFrame(() => go(slideIdx, false)); }
-  if (v === 'sol') { requestAnimationFrame(() => drawSky()); renderYearLazy(); }
+  if (v === 'sol') requestAnimationFrame(() => drawSky());
   if (v === 'qadha') qSumRender();
   window.scrollTo(0, 0);
 }
@@ -1891,7 +1738,7 @@ function applyQadhaOn() {
   if (!on && location.hash.slice(1) === 'qadha') showView('mere');
 }
 $('#qOn').addEventListener('change', e => { st.qadhaOn = e.target.checked; save(); applyQadhaOn(); });
-function renderAll() { renderStatic(); buildMeasure(); refresh(true); renderAdhan(); buildQadha(); applyQadhaOn(); renderRem(); renderTravel(); renderPlaces(); }
+function renderAll() { renderStatic(); refresh(true); renderAdhan(); buildQadha(); applyQadhaOn(); renderRem(); renderTravel(); renderPlaces(); }
 function tick() {
   const was = curPrayer + JSON.stringify(curDay), onNow = sameD(view, curDay);
   const t = JSON.stringify(todayD());
@@ -1908,7 +1755,7 @@ const pwa = navigator.standalone === true || matchMedia('(display-mode: standalo
 function fitH() { if (!pwa) return; const land = matchMedia('(orientation: landscape)').matches, a = screen.width, b = screen.height; document.documentElement.style.setProperty('--fullH', (land ? Math.min(a, b) : Math.max(a, b)) + 'px'); }
 if (pwa) { document.documentElement.classList.add('pwa'); fitH(); addEventListener('resize', fitH); addEventListener('orientationchange', fitH); }
 if (st.qadhaOn === undefined) st.qadhaOn = PR.some(k => qd.owed[k] > 0);
-renderStatic(); buildMeasure(); renderNow(); view = curDay; refresh(false); renderAdhan(); buildQadha(); applyQadhaOn(); renderRem(); renderTravel(); renderPlaces(); showView(); applyWake();
+renderStatic(); renderNow(); view = curDay; refresh(false); renderAdhan(); buildQadha(); applyQadhaOn(); renderRem(); renderTravel(); renderPlaces(); showView(); applyWake();
 try { if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !/claude\.ai|claudeusercontent|anthropic/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 }
 
