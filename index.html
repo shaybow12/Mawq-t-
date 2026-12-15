@@ -534,7 +534,7 @@ const T = {
  da:{sub:"Bedetider efter shafi'i-fiqh",t_bedetider:'Bedetider',t_oversigt:'Oversigt',t_qibla:'Qibla',t_sol:'Sol',t_mere:'Mere',qOnT:'Qadha',qOnL:'Vis Qadha i menuen',qOnN:'Til at holde styr på bønner, du skal indhente.',t_qadha:'Qadha',
   qdLeft:'tilbage',qdDoneOf:(d,t,p)=>`${d} af ${t} indhentet (${p} %)`,qdToday:(a,b)=>`I dag: ${a} · Sidste 7 dage: ${b}`,
   qdPace:(r,d)=>`Med dit tempo (${r} om dagen) er du færdig ca. ${d}.`,qdSuggest:d=>`Beder du én qadha med hver bøn (5 om dagen), er du færdig ca. ${d}.`,
-  qdAll:'Alhamdulillah – al din qadha er indhentet.',qdGoal:'Mit mål pr. dag',qdGoalEst:(g,d)=>`Med ${g} om dagen er du færdig ca. ${d}.`,qdTodayG:(a,g,b)=>`I dag: ${a} af ${g} · Sidste 7 dage: ${b}`,qdEmpty:'Du har ikke registreret nogen qadha endnu. Estimér herunder, eller skriv tallene ind under Ret tallene.',
+  qdAll:'Alhamdulillah – al din qadha er indhentet.',qdGoal:'Mål pr. dag – af hver bøn',qdGoalEst:(g,t,d)=>`Med ${g} af hver bøn om dagen (${t} i alt) er du færdig ca. ${d}.`,qdTodayG:(a,g,b)=>`I dag: ${a} af ${g} · Sidste 7 dage: ${b}`,qdEmpty:'Du har ikke registreret nogen qadha endnu. Estimér herunder, eller skriv tallene ind under Ret tallene.',
   qdRem:(r,d)=>`${r} tilbage · ${d} indhentet`,qdPlus:p=>`Læg én indhentet ${p} til`,qdMinus:p=>`Fortryd én ${p}`,qdLive:(p,r)=>`${p}: ${r} tilbage`,
   qdEst:'Estimér hvad du skylder',qdByDate:'Datoer',qdByNum:'Antal',qdFrom:'Første dag uden bøn',qdTo:'Sidste dag uden bøn',qdY:'År',qdM:'Måneder',qdD:'Dage',
   qdSub:'Fratræk dage uden pligt (fx menstruation og nifas)',qdRes:(n,t)=>`= ${n} dage · ${n} af hver bøn · i alt ${t} bønner`,qdResNo:'Udfyld perioden for at se et estimat.',
@@ -582,7 +582,7 @@ const T = {
  en:{sub:"Shafi'i prayer times",t_bedetider:'Prayers',t_oversigt:'Overview',t_qibla:'Qibla',t_sol:'Sun',t_mere:'More',qOnT:'Qadha',qOnL:'Show Qadha in the menu',qOnN:'For keeping track of prayers you need to make up.',t_qadha:'Qadha',
   qdLeft:'left',qdDoneOf:(d,t,p)=>`${d} of ${t} made up (${p}%)`,qdToday:(a,b)=>`Today: ${a} · Last 7 days: ${b}`,
   qdPace:(r,d)=>`At your pace (${r} a day) you will finish around ${d}.`,qdSuggest:d=>`If you make up one with each prayer (5 a day), you will finish around ${d}.`,
-  qdAll:'Alhamdulillah – all your qadha is made up.',qdGoal:'My daily goal',qdGoalEst:(g,d)=>`At ${g} a day you will finish around ${d}.`,qdTodayG:(a,g,b)=>`Today: ${a} of ${g} · Last 7 days: ${b}`,qdEmpty:'You have not recorded any qadha yet. Estimate below, or type the numbers under Edit the numbers.',
+  qdAll:'Alhamdulillah – all your qadha is made up.',qdGoal:'Daily goal – of each prayer',qdGoalEst:(g,t,d)=>`With ${g} of each prayer a day (${t} in all) you will finish around ${d}.`,qdTodayG:(a,g,b)=>`Today: ${a} of ${g} · Last 7 days: ${b}`,qdEmpty:'You have not recorded any qadha yet. Estimate below, or type the numbers under Edit the numbers.',
   qdRem:(r,d)=>`${r} left · ${d} made up`,qdPlus:p=>`Add one made-up ${p}`,qdMinus:p=>`Undo one ${p}`,qdLive:(p,r)=>`${p}: ${r} left`,
   qdEst:'Estimate what you owe',qdByDate:'Dates',qdByNum:'Duration',qdFrom:'First day without prayer',qdTo:'Last day without prayer',qdY:'Years',qdM:'Months',qdD:'Days',
   qdSub:'Subtract days without obligation (e.g. menstruation and nifas)',qdRes:(n,t)=>`= ${n} days · ${n} of each prayer · ${t} prayers in all`,qdResNo:'Fill in the period to see an estimate.',
@@ -630,7 +630,7 @@ const T = {
  ar:{sub:'مواقيت الصلاة على المذهب الشافعي',t_bedetider:'الصلاة',t_oversigt:'الجدول',t_qibla:'القبلة',t_sol:'الشمس',t_mere:'المزيد',qOnT:'القضاء',qOnL:'إظهار القضاء في القائمة',qOnN:'لمتابعة الصلوات التي عليك قضاؤها.',t_qadha:'القضاء',
   qdLeft:'متبقية',qdDoneOf:(d,t,p)=>`قُضي ${d} من ${t} (${p}٪)`,qdToday:(a,b)=>`اليوم: ${a} · آخر ٧ أيام: ${b}`,
   qdPace:(r,d)=>`بمعدلك الحالي (${r} في اليوم) تنتهي تقريباً في ${d}.`,qdSuggest:d=>`إذا قضيت صلاة مع كل فريضة (٥ في اليوم) تنتهي تقريباً في ${d}.`,
-  qdAll:'الحمد لله، قضيت كل ما عليك.',qdGoal:'هدفي اليومي',qdGoalEst:(g,d)=>`بمعدل ${g} في اليوم تنتهي تقريباً في ${d}.`,qdTodayG:(a,g,b)=>`اليوم: ${a} من ${g} · آخر ٧ أيام: ${b}`,qdEmpty:'لم تسجّل أي قضاء بعد. قدّر ما عليك أدناه، أو أدخل الأعداد في «تعديل الأعداد».',
+  qdAll:'الحمد لله، قضيت كل ما عليك.',qdGoal:'الهدف اليومي – من كل صلاة',qdGoalEst:(g,t,d)=>`بمعدل ${g} من كل صلاة في اليوم (${t} إجمالاً) تنتهي تقريباً في ${d}.`,qdTodayG:(a,g,b)=>`اليوم: ${a} من ${g} · آخر ٧ أيام: ${b}`,qdEmpty:'لم تسجّل أي قضاء بعد. قدّر ما عليك أدناه، أو أدخل الأعداد في «تعديل الأعداد».',
   qdRem:(r,d)=>`متبقية ${r} · قُضي ${d}`,qdPlus:p=>`أضف ${p} مقضية`,qdMinus:p=>`تراجع عن ${p} واحدة`,qdLive:(p,r)=>`${p}: متبقية ${r}`,
   qdEst:'تقدير ما عليك',qdByDate:'بالتاريخ',qdByNum:'بالمدة',qdFrom:'أول يوم بلا صلاة',qdTo:'آخر يوم بلا صلاة',qdY:'سنوات',qdM:'أشهر',qdD:'أيام',
   qdSub:'أيام بلا وجوب تُطرح (كالحيض والنفاس)',qdRes:(n,t)=>`= ${n} يوماً · ${n} من كل صلاة · المجموع ${t} صلاة`,qdResNo:'أدخل المدة ليظهر التقدير.',
@@ -1068,7 +1068,7 @@ const int0 = v => { const n = Math.floor(Number(v)); return isFinite(n) && n > 0
 function qLoad(o) {
   const q = QDEF(); if (!o || typeof o !== 'object') return q;
   PR.forEach(k => { q.owed[k] = int0(o.owed && o.owed[k]); q.done[k] = int0(o.done && o.done[k]); });
-  q.goal = Math.min(int0(o.goal), 500);
+  q.goal = Math.min(int0(o.goal), 100);
   if (o.log && typeof o.log === 'object') for (const [d, n] of Object.entries(o.log)) if (/^\d{4}-\d\d-\d\d$/.test(d) && isFinite(+n)) q.log[d] = Math.round(+n);
   if (o.est && typeof o.est === 'object') for (const k of Object.keys(q.est)) if (typeof o.est[k] === 'string') q.est[k] = o.est[k].slice(0, 20);
   return q;
@@ -1092,11 +1092,12 @@ function qSumRender() {
     h += `<p class="qtot">${nI(rem)}<small>${esc(l.qdLeft)}</small></p><div class="pbar"><i style="width:${pct.toFixed(2)}%"></i></div>`;
     h += `<p class="small" style="margin:0">${esc(l.qdDoneOf(nI(dn), nI(tot), nf(pct, !pct || pct >= 10 ? 0 : pct < 1 ? 2 : 1)))}</p>`;
     const td = nI(Math.max(0, qd.log[iso(todayD())] || 0));
-    h += `<p class="small" style="margin-top:4px">${esc(qd.goal ? l.qdTodayG(td, nI(qd.goal), nI(qSum(7))) : l.qdToday(td, nI(qSum(7))))}</p>`;
+    h += `<p class="small" style="margin-top:4px">${esc(qd.goal ? l.qdTodayG(td, nI(qd.goal * 5), nI(qSum(7))) : l.qdToday(td, nI(qSum(7))))}</p>`;
     if (!rem) h += `<p class="qok">${esc(l.qdAll)}</p>`;
     else {
       const lines = [];
-      if (qd.goal && rem / qd.goal < 36500) lines.push(`<b class="qgl">${esc(l.qdGoalEst(nI(qd.goal), monthYear(Math.ceil(rem / qd.goal))))}</b>`);
+      const gd = qd.goal ? Math.ceil(Math.max(...PR.map(qRem)) / qd.goal) : 0;
+      if (qd.goal && gd < 36500) lines.push(`<b class="qgl">${esc(l.qdGoalEst(nI(qd.goal), nI(qd.goal * 5), monthYear(gd)))}</b>`);
       const ks = Object.keys(qd.log).filter(k => qd.log[k] > 0).sort();
       if (ks.length) {
         const f = ks[0].split('-').map(Number), span = Math.max(1, Math.min(30, Math.round((noon(todayD()) - noon({y:f[0], m:f[1], d:f[2]})) / 864e5) + 1)), avg = qSum(span) / span;
@@ -1146,7 +1147,7 @@ function qEstRender() {
 function buildQadha() {
   const l = L(), e = qd.est;
   if (!e.to) e.to = iso(todayD());
-  $('#qdGoalRow').innerHTML = `<label for="qdGoal">${esc(l.qdGoal)}</label><div class="stepper" dir="ltr"><button type="button" data-g="-1" aria-label="${esc(l.qdGoal)} −1">−</button><input id="qdGoal" type="number" inputmode="numeric" min="1" max="500" step="1" placeholder="5" value="${qd.goal || ''}"><button type="button" data-g="1" aria-label="${esc(l.qdGoal)} +1">+</button></div>`;
+  $('#qdGoalRow').innerHTML = `<label for="qdGoal">${esc(l.qdGoal)}</label><div class="stepper" dir="ltr"><button type="button" data-g="-1" aria-label="${esc(l.qdGoal)} −1">−</button><input id="qdGoal" type="number" inputmode="numeric" min="1" max="100" step="1" placeholder="1" value="${qd.goal || ''}"><button type="button" data-g="1" aria-label="${esc(l.qdGoal)} +1">+</button></div>`;
   $('#qdList').innerHTML = PR.map(k => `<li class="qi" data-k="${k}"><div class="qn"><h4>${esc(l.p[k])}${arName(k)}</h4><p class="rem"></p></div>
     <button type="button" class="qminus" dir="ltr" data-k="${k}" data-d="-1" aria-label="${esc(l.qdMinus(l.p[k]))}">${dig('−1')}</button>
     <button type="button" class="qplus primary" dir="ltr" data-k="${k}" data-d="1" aria-label="${esc(l.qdPlus(l.p[k]))}">${dig('+1')}</button>
@@ -1203,11 +1204,11 @@ $('#qdEdit').addEventListener('change', ev => {
   qd[i.dataset.w][i.dataset.k] = int0(i.value); i.value = qd[i.dataset.w][i.dataset.k];
   qSave(); qSumRender(); qRow(i.dataset.k);
 });
-$('#qdGoalRow').addEventListener('input', ev => { if (ev.target.id !== 'qdGoal') return; qd.goal = Math.min(int0(ev.target.value), 500); qSave(); qSumRender(); });
+$('#qdGoalRow').addEventListener('input', ev => { if (ev.target.id !== 'qdGoal') return; qd.goal = Math.min(int0(ev.target.value), 100); qSave(); qSumRender(); });
 $('#qdGoalRow').addEventListener('change', ev => { if (ev.target.id === 'qdGoal') ev.target.value = qd.goal || ''; });
 $('#qdGoalRow').addEventListener('click', ev => {
   const b = ev.target.closest('[data-g]'); if (!b) return;
-  qd.goal = Math.max(0, Math.min(500, (qd.goal || 0) + +b.dataset.g)); qSave(); $('#qdGoal').value = qd.goal || ''; qSumRender();
+  qd.goal = Math.max(0, Math.min(100, (qd.goal || 0) + +b.dataset.g)); qSave(); $('#qdGoal').value = qd.goal || ''; qSumRender();
 });
 let qResetT = null;
 $('#qdEdit').addEventListener('click', ev => {
