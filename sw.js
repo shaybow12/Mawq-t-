@@ -1,5 +1,5 @@
 // Mawqūtā service worker: keeps the app and the adhan recordings on the phone so it works offline.
-const CACHE = 'mawquta-v7';
+const CACHE = 'mawquta-v8';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'adhan.mp3', 'adhan-fajr.mp3'];
 
 self.addEventListener('install', e => {
