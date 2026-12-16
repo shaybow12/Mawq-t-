@@ -379,7 +379,10 @@ button:disabled{opacity:.45;cursor:default}
 .grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .grid input{width:100%}
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;min-height:44px;box-sizing:border-box;padding:0 12px;border-radius:12px;border:1px solid var(--gl);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;line-height:44px;text-align:start}
-input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:start;margin:0;min-height:1.2em}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.2em}
+[dir=rtl] input[type=date]::-webkit-date-and-time-value,[dir=rtl] input[type=time]::-webkit-date-and-time-value{text-align:right}
+.dwrap{display:block;position:relative;width:100%;max-width:100%;overflow:hidden;border-radius:12px;border:1px solid var(--gl);background:var(--bg);margin-top:4px}
+.dwrap input[type=date]{border:0;border-radius:0;background:transparent;margin:0;width:100%;min-width:0;max-width:100%}
 input[type=date]::-webkit-calendar-picker-indicator{opacity:.6}
 .grid label,.lg-edit label{min-width:0;max-width:100%}
 .lg-edit input[type=time]{width:auto;min-width:7.5em}
@@ -1538,7 +1541,7 @@ function buildQadha() {
     <button type="button" class="qminus" dir="ltr" data-k="${k}" data-d="-1" aria-label="${esc(l.qdMinus(l.p[k]))}">${dig('−1')}</button>
     <button type="button" class="qplus primary" dir="ltr" data-k="${k}" data-d="1" aria-label="${esc(l.qdPlus(l.p[k]))}">${dig('+1')}</button>
     <div class="pbar"><i></i></div></li>`).join('');
-  const inp = (id, key, type, lab) => `<label for="${id}">${esc(lab)}<input id="${id}" data-e="${key}" type="${type}" ${type === 'number' ? 'inputmode="numeric" min="0" step="1"' : ''} value="${esc(e[key])}"></label>`;
+  const inp = (id, key, type, lab) => { const f = `<input id="${id}" data-e="${key}" type="${type}" ${type === 'number' ? 'inputmode="numeric" min="0" step="1"' : ''} value="${esc(e[key])}">`; return `<label for="${id}">${esc(lab)}${type === 'date' ? `<span class="dwrap">${f}</span>` : f}</label>`; };
   $('#qdEst').innerHTML = `<div class="seg" style="margin:4px 0 2px"><button type="button" data-qm="date">${esc(l.qdByDate)}</button><button type="button" data-qm="num">${esc(l.qdByNum)}</button></div>
     <div class="grid" id="qdDates">${inp('qe-from', 'from', 'date', l.qdFrom)}${inp('qe-to', 'to', 'date', l.qdTo)}</div>
     <div class="grid g3" id="qdNums">${inp('qe-y', 'y', 'number', l.qdY)}${inp('qe-m', 'm', 'number', l.qdM)}${inp('qe-d', 'd', 'number', l.qdD)}</div>

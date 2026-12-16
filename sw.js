@@ -1,5 +1,5 @@
 // Mawqūtā service worker: keeps the app and the adhan recordings on the phone so it works offline.
-const CACHE = 'mawquta-v13';
+const CACHE = 'mawquta-v14';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'adhan.mp3', 'adhan-fajr.mp3'];
 
 self.addEventListener('install', e => {
@@ -39,7 +39,8 @@ self.addEventListener('fetch', e => {
 
   // The page itself: try the network first so updates arrive, fall back to the saved copy offline.
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(res => {
+    // cache: 'no-cache' asks GitHub every time, so a new version shows up at once instead of after up to 10 minutes.
+    e.respondWith(fetch(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' })).then(res => {
       const copy = res.clone();
       caches.open(CACHE).then(c => c.put('index.html', copy));
       return res;
