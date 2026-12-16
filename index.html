@@ -378,6 +378,11 @@ button:disabled{opacity:.45;cursor:default}
 @keyframes qpop{40%{transform:scale(.9)}}
 .grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .grid input{width:100%}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;min-height:44px;box-sizing:border-box;padding:0 12px;border-radius:12px;border:1px solid var(--gl);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;line-height:44px;text-align:start}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:start;margin:0;min-height:1.2em}
+input[type=date]::-webkit-calendar-picker-indicator{opacity:.6}
+.grid label,.lg-edit label{min-width:0;max-width:100%}
+.lg-edit input[type=time]{width:auto;min-width:7.5em}
 .qres{font-weight:600;margin:4px 0 12px;font-variant-numeric:tabular-nums}
 .qe{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:8px 10px;align-items:center;margin:8px 0 12px}
 .qe b{font-size:12px;color:var(--mut);font-weight:500}
