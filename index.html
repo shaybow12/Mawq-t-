@@ -50,8 +50,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 <body>
 
 <style>
-.top{position:relative;overflow:hidden;padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
-.archbox{position:relative;max-width:520px;margin:0 auto;aspect-ratio:390/196;transition:max-width .25s}
+.top{position:relative;overflow:hidden;overflow-x:clip;overflow-y:visible;padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+.archbox{position:relative;max-width:520px;margin:0 auto;aspect-ratio:390/196}
+.hd-art,.hd-c h1{backface-visibility:hidden}
+.top.hd-grow .divider,.top.hd-grow .hd-c p{animation:hdIn .3s .16s both}
+@keyframes hdIn{from{opacity:0}}
 .hd-art{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .hd-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:4.5%;text-align:center}
 .hd-c h1{font-family:"Aref Ruqaa",Amiri,serif;font-weight:700;font-size:clamp(30px,9.4vw,44px);line-height:1.15;background:linear-gradient(180deg,var(--b1),var(--b2));-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .2em}
@@ -1831,6 +1834,33 @@ function renderGrades(d) {
   $('#solGrades').innerHTML = `<h3>${esc(l.gtT)}</h3><div class="scroll"><table class="ov gt"><thead><tr><th>${esc(l.gtLim)}</th><th>${esc(l.gtKl)}</th><th>${esc(l.gtAlt)}</th></tr></thead><tbody>${rows}</tbody></table></div><p class="small">${esc(l.gtNote)}</p>`;
 }
 
+
+// header arch: shrink/grow between tabs with transforms only (smooth, no re-drawing of the pattern)
+let hdT = null;
+function setCompact(on) {
+  const top = $('.top'); if (top.classList.contains('compact') === on) return;
+  const art = $('.hd-art'), h1 = $('.hd-c h1'), els = [art, h1];
+  let reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  clearTimeout(hdT);
+  [top, ...els].forEach(e => { e.style.transition = 'none'; e.style.transform = ''; });
+  top.style.height = ''; top.classList.remove('hd-grow');
+  if (reduce || !top.getBoundingClientRect().height) { top.classList.toggle('compact', on); return; }
+  const f = els.map(e => e.getBoundingClientRect()), fh = top.getBoundingClientRect().height;
+  top.classList.toggle('compact', on);
+  const l = els.map(e => e.getBoundingClientRect()), lh = top.getBoundingClientRect().height;
+  els.forEach((e, i) => {
+    const a = f[i], b = l[i]; if (!a.width || !b.width) return;
+    const sc = a.width / b.width, dx = (a.left + a.width / 2) - (b.left + b.width / 2), dy = a.top - b.top;
+    e.style.transformOrigin = '50% 0'; e.style.transform = `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${sc.toFixed(4)})`;
+  });
+  top.style.height = fh + 'px';
+  if (!on) top.classList.add('hd-grow');
+  void top.offsetHeight;
+  const ease = '.42s cubic-bezier(.22,.8,.24,1)';
+  els.forEach(e => { e.style.transition = `transform ${ease}`; e.style.transform = ''; });
+  top.style.transition = `height ${ease}`; top.style.height = lh + 'px';
+  hdT = setTimeout(() => { [top, ...els].forEach(e => { e.style.transition = ''; }); top.style.height = ''; top.classList.remove('hd-grow'); }, 480);
+}
 // ---------- static texts, views ----------
 function renderStatic() {
   const l = L(), h = document.documentElement;
@@ -1848,7 +1878,7 @@ function renderStatic() {
 function showView(force) {
   const h = force || location.hash.slice(1), v = VIEWS.includes(h) && (h !== 'qadha' || st.qadhaOn) ? h : 'bedetider';
   VIEWS.forEach(x => { $('#v-' + x).hidden = x !== v; });
-  $('.top').classList.toggle('compact', v !== 'bedetider');
+  setCompact(v !== 'bedetider');
   $$('.tabs a').forEach(a => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (v !== 'qibla' && compassOn) stopCompass();
   if (v === 'bedetider') { if (sameD(view, curDay) || sameD(view, todayD())) goNow(); else requestAnimationFrame(() => go(slideIdx, false)); }
