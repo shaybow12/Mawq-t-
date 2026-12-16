@@ -298,7 +298,13 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 <style>
 .compass{position:relative;width:min(84vw,320px,38vh);aspect-ratio:1;margin:6px auto 0}
 .compass svg{position:absolute;inset:0;width:100%;height:100%}
-#dial{transition:transform .25s linear;transform-origin:50% 50%}
+#dialSvg{transform-origin:50% 50%;will-change:transform}
+.bub{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--mut) 55%,transparent);pointer-events:none;display:none}
+.compass.live .bub{display:block}
+#bubDot{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--jaw);opacity:.9}
+.qinfo{font-size:14px;color:var(--mut);margin:0 0 2px;min-height:20px;font-variant-numeric:tabular-nums}
+.qwarn{font-size:14px;font-weight:600;color:var(--mak);margin:0 8px 6px}
+.qwarn:empty{display:none}
 .compass.on .ring{stroke:var(--g2);stroke-width:6}
 .qbig{font-size:46px;font-weight:600;text-align:center;line-height:1;margin:12px 0 2px;color:var(--gold)}
 .qbig small{font-size:22px;color:var(--mut);margin-inline-start:6px}
@@ -309,13 +315,17 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 <section class="view wrap" id="v-qibla" hidden>
   <div class="card" id="qCard">
     <div class="compass" id="compassBox">
-      <svg viewBox="0 0 300 300" aria-hidden="true"><g id="dial"></g></svg>
+      <svg id="dialSvg" viewBox="0 0 300 300" aria-hidden="true"><g id="dial"></g></svg>
       <svg viewBox="0 0 300 300" aria-hidden="true"><path d="M150 4 L140 24 L160 24 Z" fill="var(--har)"/></svg>
+      <div class="bub" aria-hidden="true"><i id="bubDot"></i></div>
     </div>
-    <p class="qstat" id="qStat"></p>
+    <p class="qstat" id="qStat" aria-live="polite"></p>
+    <p class="ctr qinfo" id="qInfo"></p>
+    <p class="ctr qwarn" id="qWarn" aria-live="polite"></p>
     <p class="ctr"><button class="primary" id="qBtn" type="button">Start kompas</button></p>
     <p class="qbig" id="qBig">…</p>
     <p class="ctr mut" id="qExact" style="font-size:14px;margin:0"></p>
+    <p class="small ctr" id="qNote" style="margin:10px 4px 0"></p>
   </div>
 </section>
 
@@ -694,7 +704,7 @@ const T = {
   qMethod:'Samme metode som Google Qibla Finder: den korteste vej over jordkloden.',
   qSun:'Solen står præcis i qibla-retningen kl. {t} – vend ansigtet mod solen.',qShadow:'Din skygge peger mod qibla kl. {t}.',qNoSun:'I dag står solen ikke i qibla-retningen, mens den er over horisonten.',
   dirs:['N','NØ','Ø','SØ','S','SV','V','NV'],qStart:'Start kompas',qStop:'Stop kompas',qWait:'Venter på telefonens kompas …',
-  qR:d=>`Drej ${d}° til højre`,qL:d=>`Drej ${d}° til venstre`,qOk:'Du vender mod qibla',qFlat:'Hold telefonen vandret foran dig.',
+  qR:d=>`Drej ${d}° til højre`,qL:d=>`Drej ${d}° til venstre`,qOk:'Du vender mod qibla',qHead:h=>`Telefonen peger mod ${h}°`,qAcc:a=>`nøjagtighed ±${a}°`,qCal:'Kompasset er usikkert lige nu. Bevæg telefonen roligt i et ottetal for at kalibrere det, og hold afstand til metal, magneter og elektronik.',qDeclE:d=>`Misvisning her: ${d}° øst. Appen regner den ud med verdens magnetfeltmodel (WMM2025) og retter kompasset til geografisk nord.`,qDeclW:d=>`Misvisning her: ${d}° vest. Appen regner den ud med verdens magnetfeltmodel (WMM2025) og retter kompasset til geografisk nord.`,qSun:'Det lille solikon på skiven viser, hvor solen står. Peger det mod den rigtige sol, viser kompasset rigtigt.',qFlat:'Hold telefonen vandret foran dig.',
   qNo:'Telefonens kompas er ikke tilgængeligt her, fordi visningen blokerer sensoren. Brug gradtallet med telefonens eget kompas, eller brug solen.',qDenied:'Adgang til kompasset blev afvist.',
   aTitle:'Adhan',aSwitch:'Adhan-notifikation',aWake:'Hold skærmen tændt, så adhan kan lyde',gpsFail:'Kunne ikke hente din position. Tjek at appen må bruge lokation.',gpsWait:'Henter din position …',aWhich:'Kald til bøn ved',aTest:'Afprøv adhan',aTestF:'Afprøv Fajr-adhan',aStop:'Stop',
   aNote:'Adhan lyder, når bønnen går ind, så længe appen er åben. Til Fajr bruges adhan med aṣ-ṣalātu khayrun min an-nawm. En rigtig iPhone- eller Android-app kan kalde til bøn i baggrunden.',aBell:'Indtil appens adhan-optagelse er lagt ind, spilles en klokke.',
@@ -771,7 +781,7 @@ const T = {
   qMethod:'Same method as Google Qibla Finder: the shortest path over the globe.',
   qSun:'The sun stands exactly in the qibla direction at {t} – face the sun.',qShadow:'Your shadow points to the qibla at {t}.',qNoSun:'Today the sun does not reach the qibla direction while it is above the horizon.',
   dirs:['N','NE','E','SE','S','SW','W','NW'],qStart:'Start compass',qStop:'Stop compass',qWait:"Waiting for the phone's compass …",
-  qR:d=>`Turn ${d}° to the right`,qL:d=>`Turn ${d}° to the left`,qOk:'You are facing the qibla',qFlat:'Hold the phone flat in front of you.',
+  qR:d=>`Turn ${d}° to the right`,qL:d=>`Turn ${d}° to the left`,qOk:'You are facing the qibla',qHead:h=>`The phone points to ${h}°`,qAcc:a=>`accuracy ±${a}°`,qCal:'The compass is uncertain right now. Move the phone slowly in a figure eight to calibrate it, and keep away from metal, magnets and electronics.',qDeclE:d=>`Declination here: ${d}° east. The app calculates it with the World Magnetic Model (WMM2025) and corrects the compass to true north.`,qDeclW:d=>`Declination here: ${d}° west. The app calculates it with the World Magnetic Model (WMM2025) and corrects the compass to true north.`,qSun:'The small sun icon on the dial shows where the sun is. If it points to the real sun, the compass is right.',qFlat:'Hold the phone flat in front of you.',
   qNo:"The phone's compass is not available here because this view blocks the sensor. Use the degrees with your phone's own compass, or use the sun.",qDenied:'Access to the compass was refused.',
   aTitle:'Adhan',aSwitch:'Adhan notification',aWake:'Keep the screen on so the adhan can sound',gpsFail:'Could not get your location. Check that the app may use location.',gpsWait:'Getting your location …',aWhich:'Call to prayer for',aTest:'Test adhan',aTestF:'Test Fajr adhan',aStop:'Stop',
   aNote:'The adhan sounds when the prayer enters, as long as the app is open. Fajr uses the adhan with aṣ-ṣalātu khayrun min an-nawm. A real iPhone or Android app can call to prayer in the background.',aBell:"Until the app's adhan recording is added, a bell plays.",
@@ -848,7 +858,7 @@ const T = {
   qMethod:'نفس طريقة Google Qibla Finder: أقصر طريق على سطح الأرض.',
   qSun:'تكون الشمس في اتجاه القبلة تماماً الساعة {t} – استقبل الشمس.',qShadow:'يشير ظلك إلى القبلة الساعة {t}.',qNoSun:'لا تكون الشمس اليوم في اتجاه القبلة وهي فوق الأفق.',
   dirs:['ش','ش ق','ق','ج ق','ج','ج غ','غ','ش غ'],qStart:'تشغيل البوصلة',qStop:'إيقاف البوصلة',qWait:'في انتظار بوصلة الهاتف …',
-  qR:d=>`استدر ${d}° إلى اليمين`,qL:d=>`استدر ${d}° إلى اليسار`,qOk:'أنت الآن مستقبل القبلة',qFlat:'أمسك الهاتف أفقياً أمامك.',
+  qR:d=>`استدر ${d}° إلى اليمين`,qL:d=>`استدر ${d}° إلى اليسار`,qOk:'أنت الآن مستقبل القبلة',qHead:h=>`الهاتف يشير إلى ${h}°`,qAcc:a=>`الدقة ±${a}°`,qCal:'البوصلة غير دقيقة الآن. حرّك الهاتف ببطء على شكل الرقم ٨ لمعايرتها، وابتعد عن المعادن والمغناطيس والأجهزة الإلكترونية.',qDeclE:d=>`الانحراف المغناطيسي هنا ${d}° شرقاً، يحسبه التطبيق بنموذج المجال المغناطيسي العالمي (WMM2025) ويصحّح البوصلة إلى الشمال الجغرافي.`,qDeclW:d=>`الانحراف المغناطيسي هنا ${d}° غرباً، يحسبه التطبيق بنموذج المجال المغناطيسي العالمي (WMM2025) ويصحّح البوصلة إلى الشمال الجغرافي.`,qSun:'رمز الشمس الصغير على القرص يبيّن موضع الشمس، فإن أشار إلى الشمس الحقيقية فالبوصلة صحيحة.',qFlat:'أمسك الهاتف أفقياً أمامك.',
   qNo:'بوصلة الهاتف غير متاحة هنا لأن هذا العرض يحجب المستشعر. استعمل الدرجة مع بوصلة هاتفك، أو استعمل الشمس.',qDenied:'رُفض الوصول إلى البوصلة.',
   aTitle:'الأذان',aSwitch:'تنبيه الأذان',aWake:'إبقاء الشاشة مضاءة ليُسمع الأذان',gpsFail:'تعذّر تحديد موقعك. تأكد من السماح للتطبيق باستخدام الموقع.',gpsWait:'جارٍ تحديد موقعك …',aWhich:'الأذان عند دخول',aTest:'تجربة الأذان',aTestF:'تجربة أذان الفجر',aStop:'إيقاف',
   aNote:'يُرفع الأذان عند دخول الوقت ما دام التطبيق مفتوحاً، ويُرفع للفجر أذان فيه «الصلاة خير من النوم». أما تطبيق حقيقي على آيفون أو أندرويد فيمكنه رفع الأذان في الخلفية.',aBell:'إلى أن يُضاف تسجيل الأذان إلى التطبيق يُشغَّل جرس.',
@@ -871,8 +881,7 @@ const FIELDS = [
  ['g_place',[['lat',0.0001],['lon',0.0001]]],
  ['g_deg',[['fajr',0.1],['isha',0.1],['kadhib',0.1],['isfar',0.1],['humra',0.1],['horizon',0.001],['rumh',0.1],['gul',0.1]]],
  ['g_min',[['zawal',1],['istiwa',1],['fadila',1],['dur2',1],['dur3',1],['dur4',1]]],
- ['g_night',[['winFrom','md'],['winTo','md'],['refLat',0.0001],['refLon',0.0001],['round','chk']]],
- ['g_q',[['decl',0.1]]]
+ ['g_night',[['winFrom','md'],['winTo','md'],['refLat',0.0001],['refLon',0.0001],['round','chk']]]
 ];
 
 // ---------- state ----------
@@ -1088,46 +1097,168 @@ $('#ovPrev').addEventListener('click', () => ovStep(-1));
 $('#ovNext').addEventListener('click', () => ovStep(1));
 
 // ---------- qibla compass ----------
-let heading = null, dialAngle = 0, lastSensor = 0, compassOn = false, waitT = null;
+const WMM_EPOCH = 2025.0;
+const WMM_C = [-29351.8,0,12,0,-1410.8,4545.4,9.7,-21.5,-2556.6,0,-11.6,0,2951.1,-3133.6,-5.2,-27.7,1649.3,-815.1,-8,-12.1,1361,0,-1.3,0,-2404.1,-56.6,-4.2,4,1243.8,237.5,0.4,-0.3,453.6,-549.5,-15.6,-4.1,895,0,-1.6,0,799.5,278.6,-2.4,-1.1,55.7,-133.9,-6,4.1,-281.1,212,5.6,1.6,12.1,-375.6,-7,-4.4,-233.2,0,0.6,0,368.9,45.4,1.4,-0.5,187.2,220.2,0,2.2,-138.7,-122.9,0.6,0.4,-142,43,2.2,1.7,20.9,106.1,0.9,1.9,64.4,0,-0.2,0,63.8,-18.4,-0.4,0.3,76.9,16.8,0.9,-1.6,-115.7,48.8,1.2,-0.4,-40.9,-59.8,-0.9,0.9,14.9,10.9,0.3,0.7,-60.7,72.7,0.9,0.9,79.5,0,-0,0,-77,-48.9,-0.1,0.6,-8.8,-14.4,-0.1,0.5,59.3,-1,0.5,-0.8,15.8,23.4,-0.1,0,2.5,-7.4,-0.8,-1,-11.1,-25.1,-0.8,0.6,14.2,-2.3,0.8,-0.2,23.2,0,-0.1,0,10.8,7.1,0.2,-0.2,-17.5,-12.6,0,0.5,2,11.4,0.5,-0.4,-21.7,-9.7,-0.1,0.4,16.9,12.7,0.3,-0.5,15,0.7,0.2,-0.6,-16.8,-5.2,-0,0.3,0.9,3.9,0.2,0.2,4.6,0,-0,0,7.8,-24.8,-0.1,-0.3,3,12.2,0.1,0.3,-0.2,8.3,0.3,-0.3,-2.5,-3.3,-0.3,0.3,-13.1,-5.2,0,0.2,2.4,7.2,0.3,-0.1,8.6,-0.6,-0.1,-0.2,-8.7,0.8,0.1,0.4,-12.9,10,-0.1,0.1,-1.3,0,0.1,0,-6.4,3.3,0,0,0.2,0,0.1,-0,2,2.4,0.1,-0.2,-1,5.3,-0,0.1,-0.6,-9.1,-0.3,-0.1,-0.9,0.4,0,0.1,1.5,-4.2,-0.1,0,0.9,-3.8,-0.1,-0.1,-2.7,0.9,-0,0.2,-3.9,-9.1,-0,-0,2.9,0,0,0,-1.5,0,-0,-0,-2.5,2.9,0,0.1,2.4,-0.6,0,-0,-0.6,0.2,0,0.1,-0.1,0.5,-0.1,-0,-0.6,-0.3,0,-0,-0.1,-1.2,-0,0.1,1.1,-1.7,-0.1,-0,-1,-2.9,-0.1,0,-0.2,-1.8,-0.1,0,2.6,-2.3,-0.1,0,-2,0,0,0,-0.2,-1.3,0,-0,0.3,0.7,-0,0,1.2,1,-0,-0.1,-1.3,-1.4,-0,0.1,0.6,-0,-0,-0,0.6,0.6,0.1,-0,0.5,-0.1,-0,-0,-0.1,0.8,0,0,-0.4,0.1,0,-0,-0.2,-1,-0.1,-0,-1.3,0.1,-0,0,-0.7,0.2,-0.1,-0.1];
+// World Magnetic Model (WMM2025) – declination. Port of NOAA's legacy geomag algorithm.
+const WMM = (() => {
+  const MAX = 12, dtr = Math.PI / 180;
+  const a = 6378.137, b = 6356.7523142, re = 6371.2, a2 = a * a, b2 = b * b, c2 = a2 - b2, a4 = a2 * a2, b4 = b2 * b2, c4 = a4 - b4;
+  const M = () => Array.from({length:MAX + 1}, () => new Array(MAX + 1).fill(0));
+  const c = M(), cd = M(), snorm = M(), k = M();
+  const fn = new Array(MAX + 1).fill(0), fm = new Array(MAX + 1).fill(0);
+  let i = 0;
+  for (let n = 1; n <= MAX; n++) for (let m = 0; m <= n; m++) {
+    const g = WMM_C[i++], h = WMM_C[i++], dg = WMM_C[i++], dh = WMM_C[i++];
+    c[m][n] = g; cd[m][n] = dg; if (m !== 0) { c[n][m - 1] = h; cd[n][m - 1] = dh; }
+  }
+  snorm[0][0] = 1;
+  for (let n = 1; n <= MAX; n++) {
+    snorm[0][n] = snorm[0][n - 1] * (2 * n - 1) / n;
+    let j = 2;
+    for (let m = 0; m <= n; m++) {
+      k[m][n] = ((n - 1) * (n - 1) - m * m) / ((2 * n - 1) * (2 * n - 3));
+      if (m > 0) {
+        const f = ((n - m + 1) * j) / (n + m);
+        snorm[m][n] = snorm[m - 1][n] * Math.sqrt(f); j = 1;
+        c[n][m - 1] *= snorm[m][n]; cd[n][m - 1] *= snorm[m][n];
+      }
+      c[m][n] *= snorm[m][n]; cd[m][n] *= snorm[m][n];
+    }
+    fn[n] = n + 1; fm[n] = n;
+  }
+  k[1][1] = 0;
+  function decl(glat, glon, altKm, year) {
+    const dt = year - WMM_EPOCH, rlon = glon * dtr, rlat = glat * dtr;
+    const srlon = Math.sin(rlon), srlat = Math.sin(rlat), crlon = Math.cos(rlon), crlat = Math.cos(rlat);
+    const srlat2 = srlat * srlat, crlat2 = crlat * crlat;
+    const sp = new Array(MAX + 1).fill(0), cp = new Array(MAX + 1).fill(0), pp = new Array(MAX + 1).fill(0);
+    const p = M(), dp = M(), tc = M();
+    sp[0] = 0; cp[0] = 1; pp[0] = 1; p[0][0] = 1; sp[1] = srlon; cp[1] = crlon;
+    const q = Math.sqrt(a2 - c2 * srlat2), q1 = altKm * q, q2 = ((q1 + a2) / (q1 + b2)) ** 2;
+    const ct = srlat / Math.sqrt(q2 * crlat2 + srlat2), st = Math.sqrt(1 - ct * ct);
+    const r2 = altKm * altKm + 2 * q1 + (a4 - c4 * srlat2) / (q * q), r = Math.sqrt(r2);
+    const d = Math.sqrt(a2 * crlat2 + b2 * srlat2), ca = (altKm + d) / r, sa = c2 * crlat * srlat / (r * d);
+    for (let m = 2; m <= MAX; m++) { sp[m] = sp[1] * cp[m - 1] + cp[1] * sp[m - 1]; cp[m] = cp[1] * cp[m - 1] - sp[1] * sp[m - 1]; }
+    const aor = re / r; let ar = aor * aor, br = 0, bt = 0, bp = 0, bpp = 0;
+    for (let n = 1; n <= MAX; n++) {
+      ar *= aor;
+      for (let m = 0; m <= n; m++) {
+        if (n === m) { p[m][n] = st * p[m - 1][n - 1]; dp[m][n] = st * dp[m - 1][n - 1] + ct * p[m - 1][n - 1]; }
+        else if (n === 1 && m === 0) { p[m][n] = ct * p[m][n - 1]; dp[m][n] = ct * dp[m][n - 1] - st * p[m][n - 1]; }
+        else if (n > 1 && n !== m) {
+          if (m > n - 2) { p[m][n - 2] = 0; dp[m][n - 2] = 0; }
+          p[m][n] = ct * p[m][n - 1] - k[m][n] * p[m][n - 2];
+          dp[m][n] = ct * dp[m][n - 1] - st * p[m][n - 1] - k[m][n] * dp[m][n - 2];
+        }
+        tc[m][n] = c[m][n] + dt * cd[m][n];
+        if (m !== 0) tc[n][m - 1] = c[n][m - 1] + dt * cd[n][m - 1];
+        const par = ar * p[m][n];
+        let t1, t2;
+        if (m === 0) { t1 = tc[m][n] * cp[m]; t2 = tc[m][n] * sp[m]; }
+        else { t1 = tc[m][n] * cp[m] + tc[n][m - 1] * sp[m]; t2 = tc[m][n] * sp[m] - tc[n][m - 1] * cp[m]; }
+        bt -= ar * t1 * dp[m][n]; bp += fm[m] * t2 * par; br += fn[n] * t1 * par;
+        if (st === 0 && m === 1) { pp[n] = n === 1 ? pp[n - 1] : ct * pp[n - 1] - k[m][n] * pp[n - 2]; bpp += fm[m] * t2 * ar * pp[n]; }
+      }
+    }
+    bp = st === 0 ? bpp : bp / st;
+    const bx = -bt * ca - br * sa, by = bp;
+    return Math.atan2(by, bx) / dtr;
+  }
+  return {decl};
+})();
+
+let heading = null, shown = null, dialAngle = 0, lastSensor = 0, compassOn = false, waitT = null;
+let craf = 0, sv = null, cAcc = null, cTilt = null, aligned = false, lastEv = 0, gotAbs = false, lastTxt = 0, declC = null;
+const dpt = (a, r) => [150 + r * Math.sin(a * RAD), 150 - r * Math.cos(a * RAD)];
+function declNow() {
+  const n = new Date(), y0 = new Date(n.getFullYear(), 0, 1), yr = n.getFullYear() + (n - y0) / 31557600000;
+  const key = st.lat.toFixed(2) + ',' + st.lon.toFixed(2) + ',' + yr.toFixed(1);
+  if (!declC || declC.key !== key) { let v = 0; try { v = WMM.decl(st.lat, st.lon, 0, Math.min(2029.99, Math.max(2025, yr))); } catch (e) {} declC = {key, v:isFinite(v) ? v : 0}; }
+  return declC.v;
+}
 function buildDial() {
   const l = L(), q = C.qibla(st.lat, st.lon), b = q.bearing, cx = 150, cy = 150, rr = 128;
-  const pt = (a, r) => [cx + r * Math.sin(a * RAD), cy - r * Math.cos(a * RAD)];
-  const ticks = Array.from({length:72}, (_, i) => { const a = i * 5, [x1, y1] = pt(a, rr), [x2, y2] = pt(a, rr - (i % 6 ? 6 : 13)); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--mut)" stroke-width="${i % 6 ? 1 : 2}"/>`; }).join('');
-  const lab = [0, 90, 180, 270].map((a, i) => { const [x, y] = pt(a, rr - 30); return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="700" fill="${a === 0 ? 'var(--har)' : 'var(--ink)'}">${esc(l.dirs[i * 2])}</text>`; }).join('');
-  const [kx, ky] = pt(b, rr - 58);
-  $('#dial').innerHTML = `<circle class="ring" cx="${cx}" cy="${cy}" r="${rr + 10}" fill="var(--sunk)" stroke="var(--line)" stroke-width="2"/>${ticks}${lab}
+  const ticks = Array.from({length:72}, (_, i) => { const a = i * 5, [x1, y1] = dpt(a, rr), [x2, y2] = dpt(a, rr - (i % 6 ? 6 : 13)); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--mut)" stroke-width="${i % 6 ? 1 : 2}"/>`; }).join('');
+  const lab = [0, 90, 180, 270].map((a, i) => { const [x, y] = dpt(a, rr - 30); return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="700" fill="${a === 0 ? 'var(--har)' : 'var(--ink)'}" class="dl" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}">${esc(l.dirs[i * 2])}</text>`; }).join('');
+  const [kx, ky] = dpt(b, rr - 58);
+  $('#dial').innerHTML = `<circle class="ring" cx="${cx}" cy="${cy}" r="${rr + 10}" fill="var(--sunk)" stroke="var(--line)" stroke-width="2"/>${ticks}${lab}<g id="sunMk"></g>
     <line x1="${cx}" y1="${cy}" x2="${kx}" y2="${ky}" stroke="var(--g2)" stroke-width="6" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="8" fill="var(--g2)"/>
     <g transform="translate(${kx} ${ky}) rotate(${b})"><rect x="-15" y="-17" width="30" height="30" rx="3" fill="#151515"/><rect x="-15" y="-10" width="30" height="5" fill="#c9a227"/></g>`;
   $('#qBig').innerHTML = `${dig(Math.floor(b))}°<small>${esc(l.dirs[Math.round(b / 45) % 8])}</small>`;
   $('#qExact').textContent = l.qExact(nf(b, 2), dig(Math.round(q.km)));
+  const dc = declNow();
+  $('#qNote').textContent = (dc >= 0 ? l.qDeclE : l.qDeclW)(nf(Math.abs(dc), 1)) + ' ' + l.qSun;
   $('#qBtn').textContent = compassOn ? l.qStop : l.qStart;
-  updateCompass();
+  updateSunMk(); updateCompass();
+}
+function updateSunMk() {
+  const g = $('#sunMk'); if (!g) return;
+  const now = Date.now(); if (C.appAlt(now, st.lat, st.lon) < -0.5) { g.innerHTML = ''; return; }
+  const [x, y] = dpt(C.azimuth(now, st.lat, st.lon), 98);
+  const rays = Array.from({length:8}, (_, i) => { const a = i * 45 * RAD; return `<line x1="${(Math.sin(a) * 9).toFixed(1)}" y1="${(-Math.cos(a) * 9).toFixed(1)}" x2="${(Math.sin(a) * 13).toFixed(1)}" y2="${(-Math.cos(a) * 13).toFixed(1)}"/>`; }).join('');
+  g.innerHTML = `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" style="stroke:var(--fad);stroke-width:2;stroke-linecap:round">${rays}<circle r="6" style="fill:var(--fad)"/></g>`;
 }
 function updateCompass() {
-  const l = L(), b = C.qibla(st.lat, st.lon).bearing, stat = $('#qStat');
-  if (heading === null) { $('#dial').style.transform = ''; $('#compassBox').classList.remove('on'); if (!compassOn) stat.textContent = ''; return; }
-  const target = -heading, diffA = ((target - dialAngle + 540) % 360) - 180;
-  dialAngle += diffA; $('#dial').style.transform = `rotate(${dialAngle}deg)`;
-  const delta = ((b - heading + 540) % 360) - 180, ok = Math.abs(delta) <= 3;
-  $('#compassBox').classList.toggle('on', ok); stat.classList.toggle('ok', ok);
-  stat.textContent = ok ? l.qOk : delta > 0 ? l.qR(dig(Math.round(delta))) : l.qL(dig(Math.round(-delta)));
-  if (ok && navigator.vibrate) try { navigator.vibrate(30); } catch (e) {}
+  const stat = $('#qStat');
+  if (heading === null) {
+    $('#dialSvg').style.transform = ''; dialAngle = 0; $('#compassBox').classList.remove('on', 'live'); stat.classList.remove('ok');
+    if (!compassOn) { stat.textContent = ''; $('#qInfo').textContent = ''; $('#qWarn').textContent = ''; }
+    return;
+  }
+  renderCompass(true);
+}
+function renderCompass(force) {
+  if (shown === null) return;
+  const target = -shown; dialAngle += ((target - dialAngle + 540) % 360) - 180;
+  $('#dialSvg').style.transform = `rotate(${dialAngle.toFixed(2)}deg)`;
+  $$('#dial .dl').forEach(t => t.setAttribute('transform', `rotate(${(-dialAngle).toFixed(2)} ${t.dataset.x} ${t.dataset.y})`));
+  $('#compassBox').classList.add('live');
+  if (cTilt) { const bx = Math.max(-1, Math.min(1, cTilt.g / 40)) * 17, by = Math.max(-1, Math.min(1, cTilt.b / 40)) * 17; $('#bubDot').style.transform = `translate(${bx.toFixed(1)}px,${by.toFixed(1)}px)`; }
+  const t = performance.now(); if (!force && t - lastTxt < 120) return; lastTxt = t;
+  const l = L(), b = C.qibla(st.lat, st.lon).bearing, delta = ((b - shown + 540) % 360) - 180, ad = Math.abs(delta), stat = $('#qStat');
+  if (!aligned && ad <= 3) { aligned = true; try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) {} }
+  else if (aligned && ad > 5) aligned = false;
+  $('#compassBox').classList.toggle('on', aligned); stat.classList.toggle('ok', aligned);
+  stat.textContent = aligned ? l.qOk : delta > 0 ? l.qR(dig(Math.round(ad))) : l.qL(dig(Math.round(ad)));
+  $('#qInfo').textContent = l.qHead(dig(Math.round(shown) % 360)) + (cAcc !== null && cAcc >= 0 ? ' · ' + l.qAcc(dig(Math.round(cAcc))) : '');
+  const flat = cTilt && (Math.abs(cTilt.b) > 40 || Math.abs(cTilt.g) > 40);
+  $('#qWarn').textContent = cAcc !== null && (cAcc < 0 || cAcc > 20) ? l.qCal : flat ? l.qFlat : '';
+}
+function cFrame() {
+  craf = 0; if (!compassOn || heading === null) return;
+  if (shown === null) shown = heading;
+  const d = ((heading - shown + 540) % 360) - 180;
+  shown = (shown + d * 0.3 + 360) % 360;
+  const moving = Math.abs(d) > 0.05;
+  renderCompass(!moving);
+  if (moving) craf = requestAnimationFrame(cFrame);
 }
 function onOrient(e) {
-  let h = null;
-  if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) h = e.webkitCompassHeading;
-  else if (e.absolute && typeof e.alpha === 'number') h = 360 - e.alpha;
+  let h = null, a = null;
+  if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading) && e.webkitCompassHeading >= 0) {
+    h = e.webkitCompassHeading; if (typeof e.webkitCompassAccuracy === 'number') a = e.webkitCompassAccuracy;
+  } else if (typeof e.alpha === 'number' && (e.type === 'deviceorientationabsolute' || e.absolute === true)) {
+    if (e.type === 'deviceorientationabsolute') gotAbs = true; else if (gotAbs) return;
+    h = 360 - e.alpha;
+  }
   if (h === null) return;
-  const so = (screen.orientation && screen.orientation.angle) || 0;
-  heading = (h + so + st.cfg.decl + 720) % 360; lastSensor = Date.now();
-  updateCompass();
+  const so = screen.orientation && typeof screen.orientation.angle === 'number' ? screen.orientation.angle : (typeof window.orientation === 'number' ? window.orientation : 0);
+  const raw = (h + so + declNow() + 720) % 360;
+  const t = performance.now(), dt = lastEv ? Math.min(0.5, Math.max(0.005, (t - lastEv) / 1000)) : 0.05; lastEv = t;
+  const kf = 1 - Math.exp(-dt / 0.16), x = Math.cos(raw * RAD), y = Math.sin(raw * RAD);
+  if (!sv || Date.now() - lastSensor > 1500) sv = {x, y}; else { sv.x += (x - sv.x) * kf; sv.y += (y - sv.y) * kf; }
+  heading = (Math.atan2(sv.y, sv.x) / RAD + 360) % 360;
+  cAcc = a; cTilt = typeof e.beta === 'number' && typeof e.gamma === 'number' ? {b:e.beta, g:e.gamma} : null;
+  lastSensor = Date.now();
+  if (!craf) craf = requestAnimationFrame(cFrame);
 }
 function startCompass() {
   const l = L(), stat = $('#qStat');
   const listen = () => {
     compassOn = true; $('#qBtn').textContent = l.qStop; stat.classList.remove('ok'); stat.textContent = l.qWait;
+    sv = null; shown = null; aligned = false; gotAbs = false; lastEv = 0; updateSunMk();
     try { window.addEventListener('deviceorientationabsolute', onOrient); window.addEventListener('deviceorientation', onOrient); } catch (e) {}
-    clearTimeout(waitT); waitT = setTimeout(() => { if (!lastSensor) { stat.textContent = L().qNo; } }, 3000);
+    clearTimeout(waitT); waitT = setTimeout(() => { if (!lastSensor) stat.textContent = L().qNo; }, 3000);
   };
   try {
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function')
@@ -1137,11 +1268,13 @@ function startCompass() {
   } catch (e) { stat.textContent = l.qNo; }
 }
 function stopCompass() {
-  compassOn = false; heading = null; lastSensor = 0;
+  compassOn = false; heading = null; shown = null; sv = null; lastSensor = 0; aligned = false; cAcc = null; cTilt = null;
+  if (craf) { cancelAnimationFrame(craf); craf = 0; }
   window.removeEventListener('deviceorientationabsolute', onOrient); window.removeEventListener('deviceorientation', onOrient);
-  $('#qBtn').textContent = L().qStart; updateCompass(); $('#qStat').textContent = '';
+  $('#qBtn').textContent = L().qStart; updateCompass(); $('#qStat').textContent = ''; $('#qInfo').textContent = ''; $('#qWarn').textContent = '';
 }
 $('#qBtn').addEventListener('click', () => compassOn ? stopCompass() : startCompass());
+setInterval(() => { if (!$('#v-qibla').hidden) updateSunMk(); }, 30000);
 
 // ---------- sun page ----------
 const SKY = {night:['#2a2d33','#18191c'],dawn:['#272a30','#d6a45a'],day:['#efd9a2','#fbf3df'],asr:['#e8c071','#f7e4b6'],dusk:['#d6904c','#3b382a'],maghrib:['#4a3a2a','#d48a48']};
